@@ -1,23 +1,13 @@
-<template>
-  <div class="page-layout">
-    <main class="page-content">
-      <div class="chart-wrapper">
-        <div id="main"></div>
-        <div v-if="loading" class="loading">加载中...</div>
-        <div v-if="error" class="error">{{ error }}</div>
-      </div>
-    </main>
-  </div>
-</template>
-
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import * as echarts from 'echarts';
-import {useRouter} from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter();
+const route = useRoute();
 const loading = ref(false)
 const error = ref(null)
-let count = 0
+const chartRef = ref(null)
+let myChart = null
 const roundDatas=(num, size, starname, color,mark = 0)=>{
     const datas = [];
     let i;
@@ -70,47 +60,51 @@ const starSeries=(circlesize, data, link, flag)=> {
     return star;
 }
 
-const getNum=(num)=>{
-    if(count >= 10){
-        count = 1
-    }  else {
-        count++
-    }
-    return count * num
-}
 
 onMounted(() => { 
-  var chartDom = document.getElementById('main');
-  var myChart = echarts.init(chartDom);
+  const chartDom = chartRef.value
+  if (!chartDom) return
+
+  myChart = echarts.init(chartDom);
   var option;  
-  let mark = 0
   option = {
-      backgroundColor: '#1d1626',
+      backgroundColor: 'black',
       series: [
-          starSeries('0%',  roundDatas(1,  40, '太阳', '#ef4136'), linkDatas(1), false),
-          starSeries('15%', roundDatas(30, 15, '水星', '#72baa7',5), linkDatas(30), false),
-          starSeries('25%', roundDatas(40, 15, '金星', '#c88400',100), linkDatas(40), false),
-          starSeries('35%', roundDatas(50, 15, '地球', '#00BFFF',5), linkDatas(50), false),
-          starSeries('45%', roundDatas(60, 15, '火星', '#FF5809',50), linkDatas(60), false),
-          starSeries('55%', roundDatas(70, 20, '木星', '#e0861a',5), linkDatas(70), false),
-          starSeries('65%', roundDatas(80, 23, '土星', '#33a3dc',250), linkDatas(80), false),
-          starSeries('75%', roundDatas(90, 28, '天王星', '#8f4b4a',150), linkDatas(90), false),
-          starSeries('85%', roundDatas(100, 30, '海王星', '#afb4db',500), linkDatas(100), false)
+          starSeries('1%',  roundDatas(1,  40, '太阳', '#ef4136'), [], false),
+          starSeries('15%', roundDatas(30, 15, '水星', '#72baa7',5), [], false),
+          starSeries('25%', roundDatas(40, 15, '金星', '#c88400',15), [], false),
+          starSeries('35%', roundDatas(50, 15, '地球', '#00BFFF',35), [], false),
+          starSeries('45%', roundDatas(60, 15, '火星', '#FF5809',25), [], false),
+          starSeries('55%', roundDatas(70, 20, '木星', '#e0861a',45), [], false),
+          starSeries('65%', roundDatas(80, 23, '土星', '#33a3dc',15), [], false),
+          starSeries('75%', roundDatas(90, 28, '天王星', '#8f4b4a',65), [], false),
+          starSeries('85%', roundDatas(100, 30, '海王星', '#afb4db',45), [], false)
         
       ]
   }
     option && myChart.setOption(option);
 //   option && myChart.setOption(option);
-//   if (!myChart) return
   
   // 节点点击事件
   myChart.on('click', function (params) {
-    // console.log(params.data.value)
-    const value=params.data.value
-    router.push(value)
+    if (params.data?.value !== '地球') return
+    router.push({ name: '地球' })
   })
 });
 </script>
+<template>
+  <div v-if="route.name === 'world'" class="page-layout">
+    <main class="page-content">
+      <div class="chart-wrapper">
+        <div ref="chartRef" id="main"></div>
+        <div v-if="loading" class="loading">加载中...</div>
+        <div v-if="error" class="error">{{ error }}</div>
+      </div>
+    </main>
+  </div>
+  <router-view v-else />
+</template>
+
 
 <style>
 .page-layout {
@@ -135,13 +129,13 @@ onMounted(() => {
 }
 .chart-wrapper {
   width: 100%;
-  min-height: 400px;
   position: relative;
 }
 
 #main {
   width: 100%;
   height: 100%;
-  min-height: 400px; /* 设置最小高度 */
+  min-width: 1060px;
+  min-height: 500px;
 }
 </style>

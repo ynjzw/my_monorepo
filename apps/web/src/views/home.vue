@@ -35,7 +35,7 @@ function changeBackground() {
 
 onMounted(() => {
   changeBackground()
-  backgroundInterval = setInterval(changeBackground, 30_000)
+  // backgroundInterval = setInterval(changeBackground, 30_000)
 })
 
 onBeforeUnmount(() => {

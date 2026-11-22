@@ -22,6 +22,7 @@
     "echarts-gl": "^2.0.9",
     "jquery": "^4.0.0",
     "moment": "^2.30.1",
+    "mysql": "^2.18.1",
     "mysql2": "^3.24.6",
     "onnxruntime-web": "^1.31.1",
     "path": "^0.12.7",

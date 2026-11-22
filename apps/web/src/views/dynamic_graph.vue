@@ -1,6 +1,15 @@
 <template>
   <div class="chart-wrapper">
     <div id="main">
+        <div class="chart-item">
+            <graph 
+                :data="old_structure" 
+                height="400px"
+                theme="auto"
+                @chart-ready="handleChartReady" 
+                @error="handleError"
+            />
+        </div>
     </div>
     <div v-if="loading" class="loading">加载中...</div>
     <div v-if="error" class="error">{{ error }}</div>

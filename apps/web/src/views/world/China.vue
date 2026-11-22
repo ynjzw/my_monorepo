@@ -44,22 +44,6 @@ const funnelData = ref([]);
 const funnelTitle = ref('');
 const funnelLoading = ref(false);
 const data = ref([]);
-const mysql = require('mysql2/promise');
-
-const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'jack',
-  password: '',
-  database: 'graph',
-  waitForConnections: true,
-  connectionLimit: 10,
-});
-
-// 查询
-async function getSubjects() {
-  const [rows] = await pool.query('SELECT * FROM subjects');
-  return rows;
-}
 // 根据区域名称获取人口结构数据
 const fetchPopulationStructure = async (regionName) => {
   funnelLoading.value = true;

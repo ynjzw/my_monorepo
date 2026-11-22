@@ -9,48 +9,28 @@ const props = defineProps({
     validator: (value) => ['person', 'world'].includes(value)
   }
 })
-const mysql = require('mysql2/promise');
-
-const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'jack',
-  password: '',
-  database: 'graph',
-  waitForConnections: true,
-  connectionLimit: 10,
-});
-
-// 查询
-async function getSubjects() {
-  const [rows] = await pool.query('SELECT * FROM subjects');
-  return rows;
-}
-async function getIndustry() {
-  const [rows] = await pool.query('SELECT * FROM industry where type="门类"');
-  return rows;
-}
 const route = useRoute()
 
 const sections = computed(() => props.context === 'person'
   ? [
-      { label: '总览', route: 'person' },
+      { label: '总览总论', route: '' },
       { label: '人际网络/各元素占比', route: 'person' },
-      { label: '生理' },
-      { label: '心理' },
-      { label: '收入/支出/储蓄' }
+      { label: '生理' , route: '' },
+      { label: '心理' , route: '' },
+      { label: '收入/支出/储蓄' , route: '' }
     ]
   : [
-      { label: '总览', route: 'world', icon: '⌂' },
+      { label: '总览总论', route: ''},
       { label: '人类足迹', route: 'world' },
-      { label: '产业' },
-      { label: '专业' },
+      { label: '产业' , route: '' },
+      { label: '专业' , route: '' },
       { label: '社会通识', route: '' },
-      { label: '供应链分析', route: 'supply_chain', icon: '⇄' },
-      { label: '知识图谱', route: 'dynamic_graph', icon: '◉' },
-      { label: '资金流向', route: 'cash_flow', icon: '↗' },
-      { label: '行业板块', route: 'stock_sector', icon: '▦' },
-      { label: '资源与愿望', route: 'skill_resource_wish', icon: '◇' },
-      { label: '推演工作台', route: 'scenario_simulation', icon: '🎭' }
+      // { label: '供应链分析', route: 'supply_chain'},
+      // { label: '知识图谱', route: 'dynamic_graph'},
+      // { label: '资金流向', route: 'cash_flow'},
+      // { label: '行业板块', route: 'stock_sector'},
+      { label: '资源与愿望', route: 'skill_resource_wish'},
+      { label: '推演工作台', route: 'scenario_simulation'}
     ])
 
 const selected = ref('')
