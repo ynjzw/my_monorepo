@@ -1,14 +1,9 @@
 <template>
   <div class="chart-wrapper">
     <div id="main">
-        <div class="chart-item">
-            <graph 
-                :data="old_structure" 
-                height="400px"
-                theme="auto"
-                @chart-ready="handleChartReady" 
-                @error="handleError"
-            />
+        <div id="main1" ref="main1Ref">
+        </div>
+        <div id="main2" ref="main2Ref">
         </div>
     </div>
     <div v-if="loading" class="loading">加载中...</div>
@@ -17,16 +12,41 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import * as echarts from 'echarts';
 const loading = ref(false)
 const error = ref(null)
+const intervalIds = []
+const chartInstances = []
+const main1Ref = ref(null)
+const main2Ref = ref(null)
+var sec2=0
 
-onMounted( () => {
-    var chartDom = document.getElementById('main');
-    var myChart = echarts.init(chartDom);
-    var option;
+const cleanup = () => {
+    intervalIds.forEach(clearInterval)
+    chartInstances.forEach(chart => chart.dispose())
+    intervalIds.length = 0
+    chartInstances.length = 0
+}
 
+const getChart = (chartDom) => {
+    if (!chartDom) {
+        throw new Error('Chart container is not mounted')
+    }
+
+    const existingChart = echarts.getInstanceByDom(chartDom)
+    if (existingChart) {
+        return existingChart
+    }
+
+    const chart = echarts.init(chartDom)
+    chartInstances.push(chart)
+    return chart
+}
+
+const test1=()=>{
+    const myChart = getChart(main1Ref.value)
+    const edges = []
     const data = [
         {
             fixed: true,
@@ -35,53 +55,109 @@ onMounted( () => {
             symbolSize: 20,
             id: '-1'
         }
-    ];
-    const edges = [];
-    option = {
-        series: [
-            {
+    ]
+    let nextNodeId = 0
+    let tickCount = 0
+
+    const render = () => {
+        myChart.setOption({
+            series: [{
             type: 'graph',
             layout: 'force',
             animation: false,
             data: data,
             force: {
-                // initLayout: 'circular'
-                // gravity: 0
                 repulsion: 100,
-                // edgeLength: 5
+                edgeLength: 5
             },
             edges: edges
-            }
-        ]
+            }]
+        })
     };
-    setInterval(function () {
-        data.push({
-            id: data.length + '',
-            symbolSize:Math.random()*10
-        });
-        //var source = Math.round((data.length - 1) * Math.random());
-        //var target = Math.round((data.length - 1) * Math.random());
-        //if (source !== target) {
-        //    edges.push({
-        //    source: source,
-        //    target: target
-        //    });
-        //}
-        myChart.setOption({
-            series: [
-            {
-                roam: true,
-                data: data,
-                edges: []
-            }
-            ]
-        });
-    // console.log('nodes: ' + data.length);
-    // console.log('links: ' + data.length);
-    }, 1000);
 
-    option && myChart.setOption(option);
+    render()
+    intervalIds.push(setInterval(() => {
+        tickCount++
+        data.push({
+            id: String(nextNodeId++)
+        });
+        const source = data[Math.floor(Math.random() * data.length)]
+        let target = data[Math.floor(Math.random() * data.length)]
+        if (data.length > 1) {
+            while (target.id === source.id) {
+                target = data[Math.floor(Math.random() * data.length)]
+            }
+            edges.push({
+                source: source.id,
+                target: target.id
+            });
+        }
+        if (tickCount % 5 === 0) {
+            if (edges.length > 0) {
+                edges.splice(Math.floor(Math.random() * edges.length), 1)
+            }
+            if (data.length > 1) {
+                const nodeIndex = 1 + Math.floor(Math.random() * (data.length - 1))
+                const [removedNode] = data.splice(nodeIndex, 3)
+                for (let i = edges.length - 1; i >= 0; i--) {
+                    if (edges[i].source === removedNode.id || edges[i].target === removedNode.id) {
+                        edges.splice(i, 1)
+                    }
+                }
+            }
+        }
+        render()
+    }, 1000))
+}
+
+const test2=()=>{
+    const myChart = getChart(main2Ref.value);
+    var option;
+    let nextNodeId = 0
+    let tickCount = 0
+    const data = [
+        {            
+            symbolSize: 20,
+            id: '-1'
+        }
+    ];
+    const render = () => {
+        myChart.setOption({
+            series: [{
+            type: 'graph',
+            layout: 'force',
+            data: data,
+            force: {
+                repulsion: 100,
+                edgeLength: 5
+            },
+            edges: []
+            }]
+        })
+    };
+
+    render()
+    intervalIds.push(setInterval(() => {
+        tickCount++
+        data.push({
+            id: String(nextNodeId++)
+        });
+        if (tickCount % 3 === 0) {
+            
+            if (data.length > 1) {
+                const nodeIndex = Math.floor(Math.random() * data.length )
+                data.splice(nodeIndex, 2)
+            }
+        }
+        render()
+    }, 1000))
+}
+onMounted( () => {
+    test1()
+    test2()
+
 })
+onBeforeUnmount(cleanup)
 </script>
 
 
@@ -96,13 +172,28 @@ onMounted( () => {
 .chart-wrapper {
   width: 100%;
   height: 100%;
-  min-height: 800px; /* 设置最小高度 */
+  min-height: 500px; /* 设置最小高度 */
   min-width: 800px; 
-  position: relative;
 }
 
 #main {
   width: 100%;
   height: 100%;
+  min-width: 400px;
+  min-height: 400px;
+  display: flex;
+}
+
+#main1 {
+  width: 400px;
+  height: 400px;
+  min-width: 400px;
+  min-height: 400px;
+}
+#main2 {
+  width: 400px;
+  height: 400px;
+  min-width: 400px;
+  min-height: 400px;
 }
 </style>

@@ -71,13 +71,13 @@ onMounted(async()=>{
       backgroundColor: '#1d1626',
       series: [
           starSeries('1%',  roundDatas(1,  40, '我', '#ef4136'), [], false),
-          starSeries('35%', roundDatas(40, 15, '父母', '#72baa7',5), [], false),
-          starSeries('35%', roundDatas(40, 15, '兄弟姐妹', '#72baa7',15), [], false),
-          starSeries('35%', roundDatas(40, 15, '配偶', '#72baa7',25), [], false),
-          starSeries('65%', roundDatas(60, 15, '朋友', '#c88400',10), [], false),
-          starSeries('65%', roundDatas(60, 15, '同事', '#c88400',15), [], false),
-          starSeries('65%', roundDatas(60, 15, '亲戚', '#c88400',20), [], false),
-          starSeries('85%', roundDatas(90, 15, '陌生人', '#00BFFF',55), [], false),
+          starSeries('35%', roundDatas(40, 15, '父母', '#72baa7',5), linkDatas(40), false),
+          starSeries('35%', roundDatas(40, 15, '兄弟姐妹', '#72baa7',15), linkDatas(40), false),
+          starSeries('35%', roundDatas(40, 15, '配偶', '#72baa7',25), linkDatas(40), false),
+          starSeries('65%', roundDatas(60, 15, '朋友', '#c88400',10), linkDatas(60), false),
+          starSeries('65%', roundDatas(60, 15, '同事', '#c88400',15), linkDatas(60), false),
+          starSeries('65%', roundDatas(60, 15, '亲戚', '#c88400',20), linkDatas(60), false),
+          starSeries('85%', roundDatas(90, 15, '陌生人', '#00BFFF',55), linkDatas(90), false),
           
       ]
   }
