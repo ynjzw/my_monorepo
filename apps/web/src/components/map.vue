@@ -18,7 +18,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import * as echarts from 'echarts';
-import china from '@/data/china.json'; 
+import china from '@/data/其余文件/china.json'; 
 
 const props = defineProps({
   currentMapName: {

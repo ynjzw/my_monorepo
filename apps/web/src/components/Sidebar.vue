@@ -25,6 +25,7 @@ const sections = computed(() => props.context === 'person'
       { label: '产业' , route: '' },
       { label: '专业' , route: '' },
       { label: '社会通识', route: '' },
+      { label: '居安思危', route: 'supply_chain'},
       // { label: '供应链分析', route: 'supply_chain'},
       // { label: '知识图谱', route: 'dynamic_graph'},
       // { label: '资金流向', route: 'cash_flow'},

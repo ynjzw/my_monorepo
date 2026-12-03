@@ -1,6 +1,6 @@
 
 <template>
-  <div style="background-color: blanchedalmond;">ssss</div>
+  <div style="background-color: blanchedalmond;">ssss
   <div class="chart-wrapper">
     <div 
       ref="chartContainer" 
@@ -8,13 +8,13 @@
     ></div>
     <div v-if="loading" class="loading">加载中...</div>
     <div v-if="error" class="error">{{ error }}</div>
-  </div>
+  </div></div>
 </template>
 
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
-import test from '@/data/test.json';
+import test from '@/data/其余文件/test.json';
 import * as echarts from 'echarts';
 import * as d3 from 'd3-hierarchy';
 const props = defineProps({

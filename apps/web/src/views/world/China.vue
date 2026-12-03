@@ -33,7 +33,8 @@ import { population_structure } from '@/api/simple_api';
 const tabs = [
   { name: 'tabA', label: '人口结构', component: Funnel },
   { name: 'tabB', label: '收入结构', component: Funnel },
-  { name: 'tabC', label: '储蓄结构', component: Funnel }
+  { name: 'tabC', label: '储蓄结构', component: Funnel },
+  { name: 'tabD', label: '产业结构', component: Pie }
 ]
 const currentTab = ref(tabs[0].component)
 

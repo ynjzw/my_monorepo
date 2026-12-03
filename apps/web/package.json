@@ -10,6 +10,7 @@
     "lint": "eslint src"
   },
   "dependencies": {
+    "@jtsage/piper-tts-web": "^1.2.0",
     "@mintplex-labs/piper-tts-web": "^1.0.5",
     "@mysten/dapp-kit-core": "^1.6.23",
     "@mysten/sui": "^2.29.0",

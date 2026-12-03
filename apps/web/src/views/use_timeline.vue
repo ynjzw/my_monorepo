@@ -16,7 +16,7 @@
 
 <script setup>
 import timeline from '@/components/timeline.vue'
-import {titleList, optionList} from '@/data/data.js'
+import {titleList, optionList} from '@/data/其余文件/data.js'
 import { ref } from 'vue'
 
 const treeRef = ref(null)

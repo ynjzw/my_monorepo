@@ -32,6 +32,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@jtsage/piper-tts-web':
+        specifier: ^1.2.0
+        version: 1.2.0(onnxruntime-web@1.31.1)
       '@mintplex-labs/piper-tts-web':
         specifier: ^1.0.5
         version: 1.0.5(onnxruntime-web@1.31.1)
@@ -834,6 +837,14 @@ packages:
 
   /@jridgewell/sourcemap-codec@1.6.0:
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
+
+  /@jtsage/piper-tts-web@1.2.0(onnxruntime-web@1.31.1):
+    resolution: {integrity: sha512-BgquoLERVR7I6f6AuDvozdu+dVarxGtXLhUQjk/xTleWo4tnNpaNlpJygJPPF+CTZKA6NfjimFVIJNkkRVzhYQ==}
+    peerDependencies:
+      onnxruntime-web: ^1.22.0
+    dependencies:
+      onnxruntime-web: 1.31.1
+    dev: false
 
   /@lit-labs/scoped-registry-mixin@1.0.4:
     resolution: {integrity: sha512-gYeotwRwluD7RsFgU0eP48WgBMg6fIF5RXzbrjs/gwsPiJiFtal90s+x/LHIHqQ2VkubsyP+m+QAfgmOnsNhUg==}

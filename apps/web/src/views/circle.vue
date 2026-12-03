@@ -28,7 +28,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
-import test1 from '@/data/test1.json'
+import test1 from '@/data/其余文件/test1.json'
 
 // 模拟数据 - 树形结构
 const mockData = {

@@ -22,9 +22,9 @@
 import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import * as echarts from 'echarts'
 import * as d3 from 'd3-hierarchy'
-import test from '@/data/test.json'
-import c1 from '@/data/circle.json'
-import c2 from '@/data/circle_other.json'
+import test from '@/data/其余文件/test.json'
+import c1 from '@/data/其余文件/circle.json'
+import c2 from '@/data/其余文件/circle_other.json'
 
 // Props 定义
 const props = defineProps({

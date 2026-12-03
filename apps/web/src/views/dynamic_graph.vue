@@ -5,6 +5,10 @@
         </div>
         <div id="main2" ref="main2Ref">
         </div>
+        <div id="main3" ref="main3Ref">
+        </div>
+        <div id="main4" ref="main4Ref">
+        </div>
     </div>
     <div v-if="loading" class="loading">加载中...</div>
     <div v-if="error" class="error">{{ error }}</div>
@@ -14,14 +18,20 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import * as echarts from 'echarts';
+import 'echarts-gl'
+
 const loading = ref(false)
 const error = ref(null)
 const intervalIds = []
 const chartInstances = []
 const main1Ref = ref(null)
 const main2Ref = ref(null)
-var sec2=0
-
+const main3Ref = ref(null)
+const main4Ref = ref(null)
+const colorPalette = [
+    '#5470c6', '#fac858', '#ee6666','#73cede', '#3ba272',
+    '#fc8452', '#9a60b4', '#ea7ccc','#73c0de','#7ec0de'
+];
 const cleanup = () => {
     intervalIds.forEach(clearInterval)
     chartInstances.forEach(chart => chart.dispose())
@@ -47,15 +57,7 @@ const getChart = (chartDom) => {
 const test1=()=>{
     const myChart = getChart(main1Ref.value)
     const edges = []
-    const data = [
-        {
-            fixed: true,
-            x: myChart.getWidth() / 2,
-            y: myChart.getHeight() / 2,
-            symbolSize: 20,
-            id: '-1'
-        }
-    ]
+    const data = []
     let nextNodeId = 0
     let tickCount = 0
 
@@ -115,12 +117,7 @@ const test2=()=>{
     var option;
     let nextNodeId = 0
     let tickCount = 0
-    const data = [
-        {            
-            symbolSize: 20,
-            id: '-1'
-        }
-    ];
+    const data = [];
     const render = () => {
         myChart.setOption({
             series: [{
@@ -140,7 +137,10 @@ const test2=()=>{
     intervalIds.push(setInterval(() => {
         tickCount++
         data.push({
-            id: String(nextNodeId++)
+            id: String(nextNodeId++),
+            itemStyle: {
+                color: colorPalette[nextNodeId % colorPalette.length]
+            }
         });
         if (tickCount % 3 === 0) {
             
@@ -152,10 +152,94 @@ const test2=()=>{
         render()
     }, 1000))
 }
+
+const test3=()=>{
+    const myChart = getChart(main3Ref.value);
+    var option;
+    let nextNodeId = 0
+    let tickCount = 0
+    const data = [];
+    for (let i = 0; i < 10000; i++) {
+        data.push({
+            id: String(nextNodeId++),
+            symbolSize: 2
+        });
+    }
+    myChart.setOption({
+        series: [{
+        type: 'graph',
+        layout: 'force',
+        data: data,
+        force: {
+            repulsion: 100,
+            edgeLength: 5
+        },
+        edges: []
+        }]
+    })
+}
+const test4=()=>{
+    const myChart = getChart(main2Ref.value);
+    var option;
+    let nextNodeId = 0
+    let tickCount = 0
+    const nodes = [
+        {
+            x: Math.random() * myChart.getWidth(),
+            y: Math.random() * myChart.getHeight(),
+            symbolSize: 10,
+            value: 1
+        },
+        {
+            x: Math.random() * myChart.getWidth(),
+            y: Math.random() * myChart.getHeight(),
+            symbolSize: 100,
+            value: 1
+        },
+        {
+            x: Math.random() * myChart.getWidth(),
+            y: Math.random() * myChart.getHeight(),
+            symbolSize: 50,
+            value: 1
+        },
+        {
+            x: Math.random() * myChart.getWidth(),
+            y: Math.random() * myChart.getHeight(),
+            symbolSize: 80,
+            value: 1
+        }
+    ];
+    myChart.setOption({
+        series: [
+            {
+                type: 'graphGL',
+                nodes: nodes,
+                edges: [],
+                lineStyle: {
+                    color: 'rgba(255,255,255,0.2)'
+                },
+                itemStyle: {
+                    opacity: 1
+                },
+                forceAtlas2: {
+                    steps: 1,
+                    stopThreshold: 1,
+                    jitterTolerence: 10,
+                    edgeWeight: [0.2, 1],
+                    gravity: 0,
+                    edgeWeightInfluence: 1,
+                    scaling: 0.2
+                }
+            }
+        ]
+    })
+}
+
 onMounted( () => {
     test1()
-    test2()
-
+    // test2()
+    // test3()
+    test4()
 })
 onBeforeUnmount(cleanup)
 </script>
@@ -181,7 +265,8 @@ onBeforeUnmount(cleanup)
   height: 100%;
   min-width: 400px;
   min-height: 400px;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, 400px);
 }
 
 #main1 {
@@ -191,6 +276,19 @@ onBeforeUnmount(cleanup)
   min-height: 400px;
 }
 #main2 {
+  width: 400px;
+  height: 400px;
+  min-width: 400px;
+  min-height: 400px;
+}
+#main3 {
+  width: 400px;
+  height: 400px;
+  min-width: 400px;
+  min-height: 400px;
+}
+
+#main4 {
   width: 400px;
   height: 400px;
   min-width: 400px;

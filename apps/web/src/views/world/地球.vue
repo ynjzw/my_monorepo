@@ -7,7 +7,7 @@
 import { ref, onMounted } from 'vue';
 import * as echarts from 'echarts';
 import {useRouter} from 'vue-router'
-import earth from '@/data/earth.json'; // 本地中国地图数据
+import earth from '@/data/其余文件/earth.json'; // 本地中国地图数据
 import { extract_triples } from '@/api/ai_api';
 
 const router = useRouter();

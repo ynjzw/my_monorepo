@@ -7,8 +7,8 @@
     
 </template>
 <script setup>
-import data from '@/data/self.json'
-import data1 from '@/data/graph.json'
+import data from '@/data/其余文件/self.json'
+import data1 from '@/data/其余文件/graph.json'
 import { onMounted,ref,nextTick } from 'vue';
 import graph from '../components/graph.vue';
 import * as echarts from 'echarts';

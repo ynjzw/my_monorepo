@@ -71,14 +71,14 @@ onMounted(() => {
       backgroundColor: 'black',
       series: [
           starSeries('1%',  roundDatas(1,  40, '太阳', '#ef4136'), [], false),
-          starSeries('15%', roundDatas(30, 15, '水星', '#72baa7',5), linkDatas(30), false),
-          starSeries('25%', roundDatas(40, 15, '金星', '#c88400',15), linkDatas(40), false),
-          starSeries('35%', roundDatas(50, 15, '地球', '#00BFFF',35), linkDatas(50), false),
-          starSeries('45%', roundDatas(60, 15, '火星', '#FF5809',25), linkDatas(60), false),
-          starSeries('55%', roundDatas(70, 20, '木星', '#e0861a',45), linkDatas(70), false),
-          starSeries('65%', roundDatas(80, 23, '土星', '#33a3dc',15), linkDatas(80), false),
-          starSeries('75%', roundDatas(90, 28, '天王星', '#8f4b4a',65), linkDatas(90), false),
-          starSeries('85%', roundDatas(100, 30, '海王星', '#afb4db',45), linkDatas(100), false)
+          starSeries('15%', roundDatas(30, 15, '水星', '#72baa7',Math.floor(Math.random() * 30)), linkDatas(30), false),
+          starSeries('25%', roundDatas(40, 15, '金星', '#c88400',Math.floor(Math.random() * 40)), linkDatas(40), false),
+          starSeries('35%', roundDatas(50, 15, '地球', '#00BFFF',Math.floor(Math.random() * 50)), linkDatas(50), false),
+          starSeries('45%', roundDatas(60, 15, '火星', '#FF5809',Math.floor(Math.random() * 60)), linkDatas(60), false),
+          starSeries('55%', roundDatas(70, 20, '木星', '#e0861a',Math.floor(Math.random() * 70)), linkDatas(70), false),
+          starSeries('65%', roundDatas(80, 23, '土星', '#33a3dc',Math.floor(Math.random() * 80)), linkDatas(80), false),
+          starSeries('75%', roundDatas(90, 28, '天王星', '#8f4b4a',Math.floor(Math.random() * 90)), linkDatas(90), false),
+          starSeries('85%', roundDatas(100, 30, '海王星', '#afb4db',Math.floor(Math.random() * 100)), linkDatas(100), false)
         
       ]
   }
