@@ -2,40 +2,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import * as tts from '@jtsage/piper-tts-web'
 
-const VOICE_ID = 'zh_CN-huayan-medium'
-// 本地模型文件路径（放在 public 目录下）
-const LOCAL_MODEL_PATH = '../models/zh_CN-huayan-medium.onnx'
-
-const OVERRIDE_PATH_MAP = {
-  'kronk-medium' : 'whatever/path/kronk-medium.onnx',
-}
-
-const myFileReader = new tts.CachedFileReader( {
-  pathMap : OVERRIDE_PATH_MAP,
-  customLoader : async( url  ) => { // short circuit model loading logic, use local files maybe?
-    const realFile = url.split( '/' ).at( -1 )
-    return fetch( `./${realFile}` ).then( ( response ) => response.blob() )
-  },
-} )
-
-const session = new TtsSession({
-  voiceId: VOICE_ID,
-  fileReader : myFileReader,
-  allowLocalModels: true, // Allow loading local models (default: true)
-  fallbackStrategy: 'local', // 'cdn', 'local', or 'auto' (default: 'cdn')
-  wasmPaths: {
-    onnxWasm: '/onnx/',
-    piperData: '/piper/piper_phonemize.data',
-    piperWasm: '/piper/piper_phonemize.wasm'
-  },
-
-  logger: (message) => {
-    console.log(`TTS: ${message}`);
-  }
-});
-
-const wav = await session.predict('Hello, world!');
-
 const encouragements = [
   '慢慢来，灵感会在路上遇见你。',
   '今天也在认真构建自己的世界。',
@@ -59,121 +25,9 @@ let audioContext = null
 let ttsSession = null
 let sessionReady = false
 
-function unlockAudio() {
-  try {
-    if (!audioContext) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext
-      if (!AudioCtx) return
-      audioContext = new AudioCtx()
-    }
-    if (audioContext.state === 'suspended') {
-      audioContext.resume().catch(() => {})
-    }
-    const buffer = audioContext.createBuffer(1, 1, audioContext.sampleRate)
-    const source = audioContext.createBufferSource()
-    source.buffer = buffer
-    source.connect(audioContext.destination)
-    source.start(0)
-  } catch (err) {
-    console.warn('解锁音频失败：', err)
-  }
-}
-
-/**
- * 初始化 TTS Session，使用 CachedFileReader 拦截模型加载请求，
- * 将其指向本地文件，彻底绕过对 Hugging Face 的跨域请求。
- */
-async function initTtsSession() {
-  if (sessionReady && ttsSession) return ttsSession
-
-  console.log('[tts] 初始化 TtsSession...')
-
-  // 自定义文件加载器：拦截对模型文件的请求，返回本地 public 目录下的文件
-  const fileReader = new tts.CachedFileReader({
-    customLoader: async (url) => {
-      console.log('[tts] 拦截加载请求：', url)
-      const fileName = url.split('/').pop()
-
-      // 关键修复：.wasm 和 .data 必须返回 HTTP URL 字符串，不能返回 Blob
-      if (fileName.endsWith('.wasm') || fileName.endsWith('.data')) {
-        const localUrl = `/onnx/${fileName}`  // 或 /onnx/，取决于文件实际位置
-        console.log('[tts] 返回 URL（非 Blob）：', localUrl)
-        return localUrl
-      }
-
-      // .json 文件正常返回 Blob 即可
-      if (fileName.endsWith('.json')) {
-        const localUrl = `/piper/${fileName}`
-        const response = await fetch(localUrl)
-        if (!response.ok) throw new Error(`加载失败：${localUrl} (${response.status})`)
-        return response.blob()
-      }
-
-      // .onnx 模型文件：使用 arrayBuffer + Blob，避免大文件 response.blob() 的问题
-      const localUrl = `/piper/${fileName}`
-      const response = await fetch(localUrl)
-      if (!response.ok) throw new Error(`加载失败：${localUrl} (${response.status})`)
-      const buffer = await response.arrayBuffer()
-      return URL.createObjectURL(new Blob([buffer]))
-    }
-  })
-
-  ttsSession = new tts.TtsSession({
-    voiceId: VOICE_ID,
-    fileReader,
-    allowLocalModels: true,
-    fallbackStrategy: 'local', 
-    // 指向本地复制好的 WASM 文件（放在 public 目录下）
-    wasmPaths: {
-      onnxWasm: '/onnx/',
-      piperData: '/piper/piper_phonemize.data',
-      piperWasm: '/piper/piper_phonemize.wasm'
-    },
-    logger: (msg) => console.log(`[tts] ${msg}`)
-  })
-
-  // TtsSession 需要显式等待初始化完成
-  // 注意：jtsage 版本的 predict 内部可能会等待，但提前初始化可以更早暴露错误
-  // 如果 predict 内部会自动初始化，这里可以省略，但为了确保 wasmPaths 生效，保留调用
-  // 实际上 TtsSession 的 init 是私有的，predict 时会自动触发，这里只创建实例
-  sessionReady = true
-  console.log('[tts] TtsSession 实例已创建')
-  return ttsSession
-}
 
 const speak = async (text = message.value) => {
-  unlockAudio()
 
-  if (isSpeaking.value) return
-  isSpeaking.value = true
-
-  try {
-    const session = await initTtsSession()
-
-    console.log('[tts] 开始合成语音...')
-    const wav = await session.predict('你好啊')
-
-    if (!(wav instanceof Blob) || wav.size === 0) {
-      throw new Error('语音合成返回结果为空')
-    }
-    console.log('[tts] 合成成功，Blob 大小：', wav.size)
-
-    const url = URL.createObjectURL(wav)
-    const audio = new Audio(url)
-    audio.addEventListener(
-      'ended',
-      () => URL.revokeObjectURL(url),
-      { once: true }
-    )
-
-    await audio.play()
-    console.log('[tts] 播放成功')
-  } catch (err) {
-    console.error('[tts] 失败：', err)
-    message.value = `语音播放失败：${err.message || err}`
-  } finally {
-    isSpeaking.value = false
-  }
 }
 
 // ... 以下 position、panel、拖拽、cheerUp、onMounted/onUnmounted 逻辑与之前版本相同
