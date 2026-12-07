@@ -2,6 +2,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import APIRouter
 from datetime import datetime
 from apscheduler.triggers.cron import CronTrigger
+from ai_api import synthesize
 
 app=APIRouter()
 scheduler = AsyncIOScheduler()
@@ -17,7 +18,7 @@ def register_jobs():
     trigger1 = CronTrigger(hour=16, minute=0, second=0)
     trigger2 = CronTrigger(hour=11, minute=0, second=0)
     scheduler.add_job(my_task, trigger1, id="my_task")
-    scheduler.add_job(task2, trigger2, id="task2")
+    scheduler.add_job(synthesize, 'interval',hours=1, id="task2")
 
 # 可选：提供一个手动查看任务状态的接口
 @app.get("/jobs")

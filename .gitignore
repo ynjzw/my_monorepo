@@ -11,3 +11,4 @@ server/dist
 public/dist
 */cache
 *.ipynb
+*.pyc

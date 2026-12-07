@@ -77,9 +77,15 @@ onMounted(async()=>{
           starSeries('65%', roundDatas(60, 15, '朋友', '#c88400',Math.floor(Math.random() * 60)), linkDatas(60), false),
           starSeries('65%', roundDatas(60, 15, '同事', '#c88400',Math.floor(Math.random() * 60)), linkDatas(60), false),
           starSeries('65%', roundDatas(60, 15, '亲戚', '#c88400',Math.floor(Math.random() * 60)), linkDatas(60), false),
-          starSeries('85%', roundDatas(90, 15, '陌生人', '#00BFFF',Math.floor(Math.random() * 90)), linkDatas(90), false),
-          
-      ]
+          starSeries('85%', roundDatas(90, 15, '陌生人', '#00BFFF',Math.floor(Math.random() * 90)), linkDatas(90), false),          
+      ],
+      // series: [
+      //     starSeries('1%',  roundDatas(1,  30, '我', '#ef4136'), [], false),
+      //     starSeries('35%', roundDatas(40, 15, '亲人', '#72baa7',Math.floor(Math.random() * 40)), linkDatas(40), false),
+      //     starSeries('55%', roundDatas(55, 15, '熟人', '#c88400',Math.floor(Math.random() * 55)), linkDatas(55), false),
+      //     starSeries('75%', roundDatas(75, 15, '陌生人', '#00BFFF',Math.floor(Math.random() * 75)), linkDatas(75), false),
+      //     starSeries('95%', roundDatas(95, 15, '仇人', '#ef4136',Math.floor(Math.random() * 95)), linkDatas(95), false),
+      // ]
   }
   option && myChart.setOption(option);
 });

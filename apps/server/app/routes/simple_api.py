@@ -4,8 +4,61 @@ from sqlalchemy import text,insert
 from database import get_db
 from schemas import NodeBatchIn,LinkBatchIn,PersonalDataUpdate
 from models import PersonalData,Nodes,liveCycle,ImportedData,Link,family,world,Structure,Population,solar
+import csv, io,json
 
 app=APIRouter()
+
+@app.get('/sum2whole')
+def sum2whole(df):
+    df['col'] = df['col'] / df['col'].sum() * 100
+    df['col'] = df['col'].clip(lower=1)   # 小于 1 置 1
+
+@app.get('/csv_to_tree')
+def csv_to_tree(csv_text):
+    reader = csv.reader(io.StringIO(csv_text.strip()))
+    rows = list(reader)
+    header, data = rows[0], rows[1:]
+
+    parent_map = {}  # 父 -> [子...]
+    for row in data:
+        parent = row[0].strip()
+        # 子节点列可能被拆成多列（因引号内逗号），合并
+        children_raw = ','.join(row[1:]).strip()
+        children = [c.strip() for c in children_raw.split(',') if c.strip()]
+        parent_map.setdefault(parent, []).extend(children)
+
+    all_children = set(c for chs in parent_map.values() for c in chs)
+    roots = [p for p in parent_map if p not in all_children]
+    root_name = '孩子' if '孩子' in roots else (roots[0] if roots else next(iter(parent_map)))
+
+    def build(name):
+        node = {'name': name, 'value': 10}
+        chs = parent_map.get(name)
+        if chs:
+            node['children'] = [build(c) for c in chs]
+        return node
+
+    tree = {'name': '我', 'value': 100, 'symbolSize': 10, 'children': []}
+    if root_name == '孩子':
+        tree['children'] = [build(c) for c in parent_map.get('孩子', [])]
+    else:
+        tree['children'] = [build(root_name)]
+    return tree
+
+# ========== 2. 树 -> 圆圈 ==========
+def build_circle_node(node):
+    obj = {'$count': node.get('value', 10)}
+    for child in node.get('children', []):
+        obj[child['name']] = build_circle_node(child)
+    return obj
+
+@app.get('/tree_to_circle')
+def tree_to_circle(tree):
+    result = {}
+    for child in tree.get('children', []):
+        result[child['name']] = build_circle_node(child)
+    return {tree['name']: result}
+
 @app.get('/data')
 def get_datas(db:Session=Depends(get_db)):
     data = db.query(ImportedData).all()

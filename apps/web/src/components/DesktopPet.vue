@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import * as tts from '@jtsage/piper-tts-web'
+import { synthesize } from '@/api/ai_api'
 
 const encouragements = [
   '慢慢来，灵感会在路上遇见你。',
@@ -22,12 +22,40 @@ let suppressClick = false
 let encouragementIndex = 0
 
 let audioContext = null
-let ttsSession = null
-let sessionReady = false
+let currentAudio = null
+let audioObjectUrl = null
+let componentMounted = false
+const speechError = ref('')
 
 
 const speak = async (text = message.value) => {
+  if (isSpeaking.value || !text.trim()) return
 
+  isSpeaking.value = true
+  speechError.value = ''
+  try {
+    const audioBlob = await synthesize(text)
+    if (!componentMounted) return
+
+    audioObjectUrl = URL.createObjectURL(audioBlob)
+    currentAudio = new Audio(audioObjectUrl)
+    await new Promise((resolve, reject) => {
+      currentAudio.addEventListener('ended', resolve, { once: true })
+      currentAudio.addEventListener('error', () => reject(new Error('Audio playback failed')), { once: true })
+      currentAudio.play().catch(reject)
+    })
+  } catch (error) {
+    console.error('桌宠语音播放失败:', error)
+    speechError.value = '语音播放失败，请稍后重试。'
+  } finally {
+    currentAudio?.pause()
+    currentAudio = null
+    if (audioObjectUrl) {
+      URL.revokeObjectURL(audioObjectUrl)
+      audioObjectUrl = null
+    }
+    isSpeaking.value = false
+  }
 }
 
 // ... 以下 position、panel、拖拽、cheerUp、onMounted/onUnmounted 逻辑与之前版本相同
@@ -114,6 +142,7 @@ function handleResize() {
 }
 
 onMounted(async () => {
+  componentMounted = true
   position.value = clampPosition(window.innerWidth - 96, window.innerHeight - 98)
   updatePanelPlacement()
   window.addEventListener('resize', handleResize)
@@ -121,7 +150,14 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  componentMounted = false
   window.removeEventListener('resize', handleResize)
+  currentAudio?.pause()
+  currentAudio = null
+  if (audioObjectUrl) {
+    URL.revokeObjectURL(audioObjectUrl)
+    audioObjectUrl = null
+  }
   if (audioContext) {
     audioContext.close().catch(() => {})
     audioContext = null
@@ -141,8 +177,11 @@ onUnmounted(() => {
           <button class="panel-close" type="button" aria-label="关闭对话框" @click="isOpen = false">×</button>
         </div>
         <p class="pet-message">{{ message }}</p>
+        <p v-if="speechError" class="speech-error" role="alert">{{ speechError }}</p>
         <div class="pet-actions">
-          <button type="button" @click="speak()">试听语音</button>
+          <button type="button" :disabled="isSpeaking" @click="speak()">
+            {{ isSpeaking ? '语音播放中...' : '试听语音' }}
+          </button>
           <button type="button" @click="cheerUp">给我一点灵感 <span aria-hidden="true">✦</span></button>
           <button type="button" @click="isHidden = true; isOpen = false">先藏起来</button>
         </div>
@@ -435,6 +474,12 @@ onUnmounted(() => {
   line-height: 20px;
 }
 
+.speech-error {
+  margin: -7px 0 10px;
+  color: #b42318;
+  font-size: 12px;
+}
+
 .pet-actions {
   display: grid;
   gap: 7px;
@@ -461,6 +506,11 @@ onUnmounted(() => {
 
 .pet-actions button:hover {
   border-color: #cdb9e4;
+}
+
+.pet-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .pet-actions button span {

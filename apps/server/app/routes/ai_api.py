@@ -1,9 +1,9 @@
 from fastapi import APIRouter,HTTPException
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from fastapi.responses import FileResponse
 from vosk import Model, KaldiRecognizer
 from ollama import chat,ChatResponse
 from pathlib import Path
-from schemas import FilterRule,FilePathInput,QuestionInput,TripleResponse,TextInput
+from schemas import FilterRule,FilePathInput,QuestionInput,TripleResponse,TextInput,SynthesizeRequest,WeatherGreetingRequest
 from . import parse_api 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_chroma import Chroma
@@ -11,13 +11,263 @@ from langchain_core.documents import Document
 from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
-import json
-import os,logging,queue,json,pyttsx3
+import json,os,logging,queue,json,pyttsx3,subprocess,os,asyncio,uuid
+import re,secrets,requests
 import sounddevice as sd
-
+from pydub import AudioSegment
+from pydub.playback import play
 app=APIRouter()
 CHROMA_DB_PATH = "/home/jack/chroma_db"
 logger=logging.getLogger(__name__)
+
+# MODEL_PATH = './model/zh_CN-huayan-x_low.onnx'
+MODEL_PATH = '../model/piper/zh_CN-huayan-medium.onnx'
+OUTPUT_DIR = os.path.abspath('../../output/')  # 使用绝对路径
+
+# 确保输出目录存在
+if not os.path.exists(OUTPUT_DIR):
+    os.makedirs(OUTPUT_DIR)
+
+
+# 同步版本的 TTS 生成
+def synthesize_text_sync(text: str, output_file: str):
+    try:
+        # 调用 piper 命令生成音频
+        command = f"echo '{text}' | piper --model {MODEL_PATH} --output_file {output_file}"
+        print(command)
+        result = subprocess.run(
+            #['echo', text, '|', 'piper', '--model', MODEL_PATH, '--output_file', output_file],
+            command,
+            check=True, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        )
+
+        # 打印 piper 命令的输出（标准输出和标准错误）
+        print(f"piper stdout: {result.stdout.decode()}")
+        print(f"piper stderr: {result.stderr.decode()}")
+
+        if not os.path.exists(output_file):
+            raise FileNotFoundError(f"音频文件未生成: {output_file}")
+        
+    except subprocess.CalledProcessError as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate speech: {str(e)}")
+
+# 异步版本的 TTS 生成
+async def synthesize_text_async(text: str, output_file: str):
+    try:
+        # 使用异步方式调用 piper 命令生成音频
+        process = await asyncio.create_subprocess_exec(
+            'echo', text, '|', 'piper', '--model', MODEL_PATH, '--output_file', output_file,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+        )
+        stdout, stderr = await process.communicate()
+
+        # 打印 piper 命令的输出（标准输出和标准错误）
+        print(f"piper stdout: {stdout.decode()}")
+        print(f"piper stderr: {stderr.decode()}")
+
+        if process.returncode != 0 or not os.path.exists(output_file):
+            raise FileNotFoundError(f"音频文件未生成: {output_file}")
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate speech: {str(e)}")
+
+@app.post("/synthesize/")
+async def synthesize(request: SynthesizeRequest):
+    text = weather_greeting['greeting']
+    if not text:
+        raise HTTPException(status_code=400, detail="Text is required")
+
+    # 生成音频文件路径（绝对路径）
+    # output_file = os.path.join(OUTPUT_DIR, 'welcome.wav')
+    # 生成唯一的文件名，避免并发冲突
+    unique_id = str(uuid.uuid4())  # 使用 UUID 生成唯一标识符
+    output_file = os.path.join(OUTPUT_DIR, f"{unique_id}.wav")  # 生成唯一的文件名
+
+    # 根据请求的模式选择同步或异步
+    if request.mode == 'sync':
+        synthesize_text_sync(text, output_file)
+    elif request.mode == 'async':
+        await synthesize_text_async(text, output_file)
+    else:
+        raise HTTPException(status_code=400, detail="Invalid mode, must be 'sync' or 'async'")
+
+    # 确保文件存在后再返回
+    if not os.path.exists(output_file):
+        raise HTTPException(status_code=500, detail=f"音频文件生成失败: {output_file}")
+    else:
+            # 加载音频文件
+            song = AudioSegment.from_wav(output_file)
+
+            # 播放音频文件
+            play(song)
+    # 返回音频文件
+    return FileResponse(output_file, media_type='audio/wav')
+
+WEATHER_DESCRIPTIONS = {
+    0: "晴朗",
+    1: "大致晴朗",
+    2: "局部多云",
+    3: "阴天",
+    45: "有雾",
+    48: "有雾凇",
+    51: "毛毛雨",
+    53: "中等毛毛雨",
+    55: "较强毛毛雨",
+    56: "冻毛毛雨",
+    57: "较强冻毛毛雨",
+    61: "小雨",
+    63: "中雨",
+    65: "大雨",
+    66: "冻雨",
+    67: "强冻雨",
+    71: "小雪",
+    73: "中雪",
+    75: "大雪",
+    77: "雪粒",
+    80: "零星阵雨",
+    81: "中等阵雨",
+    82: "强阵雨",
+    85: "零星阵雪",
+    86: "强阵雪",
+    95: "雷雨",
+    96: "雷雨并伴有小冰雹",
+    99: "强雷雨并伴有冰雹",
+}
+
+GREETING_STYLES = (
+    "像一位熟悉当地天气的老朋友，亲切又自然",
+    "带一点轻松幽默，但不要刻意讲段子",
+    "用有画面感的短句，像电影开场",
+    "温柔治愈，给人恰到好处的鼓励",
+    "像一首简短的小诗，但避免陈词滥调",
+    "俏皮灵动，适合年轻人的日常对话",
+    "有一点奇思妙想，像从天气里发现了小惊喜",
+    "简洁明快，像清晨收到的一条暖心消息",
+    "带些生活气息，像邀请对方开始新的一天",
+    "用新鲜的比喻表达天气感受，不要夸张",
+    "沉静松弛，像提醒对方不必着急",
+    "像一位元气满满的伙伴，积极但不说教",
+)
+
+
+def get_weather_for_address(address: str) -> tuple[str, dict, str]:
+    try:
+        geocoding_response = requests.get(
+            "https://geocoding-api.open-meteo.com/v1/search",
+            params={"name": address, "count": 1, "language": "zh", "format": "json"},
+            timeout=10,
+        )
+        geocoding_response.raise_for_status()
+        geocoding_data = geocoding_response.json()
+    except (requests.RequestException, ValueError) as error:
+        logger.warning("Weather geocoding request failed: %s", error)
+        raise HTTPException(status_code=502, detail="地址查询服务暂不可用") from error
+
+    locations = geocoding_data.get("results", []) if isinstance(geocoding_data, dict) else None
+    if not isinstance(locations, list):
+        raise HTTPException(status_code=502, detail="地址查询服务返回了无效数据")
+    if not locations:
+        raise HTTPException(status_code=404, detail="未找到该地址对应的地点")
+
+    location = locations[0]
+    if not isinstance(location, dict):
+        raise HTTPException(status_code=502, detail="地址查询服务返回了无效地点")
+    latitude = location.get("latitude")
+    longitude = location.get("longitude")
+    if latitude is None or longitude is None:
+        raise HTTPException(status_code=502, detail="地址查询服务未返回有效坐标")
+
+    location_name = ", ".join(
+        part
+        for part in (location.get("name"), location.get("admin1"), location.get("country"))
+        if part
+    )
+
+    try:
+        weather_response = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": latitude,
+                "longitude": longitude,
+                "current": (
+                    "temperature_2m,apparent_temperature,relative_humidity_2m,"
+                    "is_day,precipitation,weather_code,wind_speed_10m"
+                ),
+                "timezone": "auto",
+                "forecast_days": 1,
+            },
+            timeout=10,
+        )
+        weather_response.raise_for_status()
+        weather_data = weather_response.json()
+    except (requests.RequestException, ValueError) as error:
+        logger.warning("Current weather request failed: %s", error)
+        raise HTTPException(status_code=502, detail="天气服务暂不可用") from error
+
+    current = weather_data.get("current") if isinstance(weather_data, dict) else None
+    if not isinstance(current, dict) or "weather_code" not in current:
+        raise HTTPException(status_code=502, detail="天气服务未返回有效天气数据")
+
+    weather_code = current["weather_code"]
+    description = WEATHER_DESCRIPTIONS.get(weather_code, "天气状况多变")
+    return location_name, current, description
+
+
+@app.post("/weather_greeting")
+def weather_greeting(request: WeatherGreetingRequest):
+    location_name, current, weather_description = get_weather_for_address(request.address)
+    weather_summary = {
+        "天气": weather_description,
+        "气温": current.get("temperature_2m"),
+        "体感温度": current.get("apparent_temperature"),
+        "湿度": current.get("relative_humidity_2m"),
+        "降水量": current.get("precipitation"),
+        "风速": current.get("wind_speed_10m"),
+        "白天": bool(current.get("is_day")),
+    }
+    style = secrets.choice(GREETING_STYLES)
+    inspiration_id = secrets.randbelow(1_000_000_000)
+
+    try:
+        response: ChatResponse = chat(
+            model="qwen2.5:3b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "你是一位富有创造力的中文问候语作家。根据用户提供的真实地点和天气，"
+                        "写一句自然、贴切、令人愉快的当日问候。每次表达都要有新鲜感，"
+                        "不要编造天气信息，不要输出分析、标题或引号，只输出问候语。"
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"地点：{location_name}\n当地时间：{current.get('time', '今天')}\n"
+                        f"天气：{json.dumps(weather_summary, ensure_ascii=False)}\n"
+                        f"创作风格：{style}\n本次灵感编号：{inspiration_id}\n"
+                        "请写一句不超过60字的中文问候语。"
+                    ),
+                },
+            ],
+            options={"temperature": 1.15, "top_p": 0.95, "repeat_penalty": 1.2},
+        )
+        greeting = re.sub(
+            r"<think>.*?</think>", "", response.message.content, flags=re.DOTALL
+        ).strip().strip('"“”')
+        if not greeting:
+            raise ValueError("The language model returned an empty greeting")
+    except Exception as error:
+        logger.exception("Weather greeting generation failed")
+        raise HTTPException(status_code=503, detail="问候语生成服务暂不可用") from error
+
+    return {
+        "address": request.address,
+        "location": location_name,
+        "weather": weather_summary,
+        "greeting": greeting,
+    }
+
 def apply_rule(rule: str, comment: str) -> bool:
     """
     简单规则解析：

@@ -1,6 +1,5 @@
 
 import request from '../util/request'
-import axios from 'axios'
 
 const chat_url='/chat'
 export function chat(data){
@@ -8,6 +7,15 @@ export function chat(data){
         chat_url,
         data
     )    
+}
+
+const synthesize_url='/routes/ai_api/synthesize/'
+export function synthesize(text){
+    return request.post(
+        synthesize_url,
+        { text, mode: 'sync' },
+        { responseType: 'blob', timeout: 60000 }
+    )
 }
 
 const speechtotext_url='/speechtotext'

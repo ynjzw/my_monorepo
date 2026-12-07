@@ -28,15 +28,18 @@
 import { onMounted, ref } from 'vue';
 import Map from '@/components/map.vue';
 import Funnel from '@/components/funnel.vue';
+import Pie from '@/components/pie.vue';
 import { population_structure } from '@/api/simple_api';
 
 const tabs = [
   { name: 'tabA', label: '人口结构', component: Funnel },
   { name: 'tabB', label: '收入结构', component: Funnel },
   { name: 'tabC', label: '储蓄结构', component: Funnel },
-  { name: 'tabD', label: '产业结构', component: Pie }
+  { name: 'tabD', label: '产业结构', component: Pie },
+  { name: 'tabE', label: '年龄结构', component: Funnel }
 ]
 const currentTab = ref(tabs[0].component)
+const 各类指标=[]
 
 const mapRef = ref(null);
 const funnelRef = ref(null);
