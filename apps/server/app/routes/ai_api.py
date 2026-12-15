@@ -4,7 +4,10 @@ from vosk import Model, KaldiRecognizer
 from ollama import chat,ChatResponse
 from pathlib import Path
 from schemas import FilterRule,FilePathInput,QuestionInput,TripleResponse,TextInput,SynthesizeRequest,WeatherGreetingRequest
-from . import parse_api 
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parse_api 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
@@ -71,38 +74,6 @@ async def synthesize_text_async(text: str, output_file: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to generate speech: {str(e)}")
 
-@app.post("/synthesize/")
-async def synthesize(request: SynthesizeRequest):
-    text = weather_greeting['greeting']
-    if not text:
-        raise HTTPException(status_code=400, detail="Text is required")
-
-    # 生成音频文件路径（绝对路径）
-    # output_file = os.path.join(OUTPUT_DIR, 'welcome.wav')
-    # 生成唯一的文件名，避免并发冲突
-    unique_id = str(uuid.uuid4())  # 使用 UUID 生成唯一标识符
-    output_file = os.path.join(OUTPUT_DIR, f"{unique_id}.wav")  # 生成唯一的文件名
-
-    # 根据请求的模式选择同步或异步
-    if request.mode == 'sync':
-        synthesize_text_sync(text, output_file)
-    elif request.mode == 'async':
-        await synthesize_text_async(text, output_file)
-    else:
-        raise HTTPException(status_code=400, detail="Invalid mode, must be 'sync' or 'async'")
-
-    # 确保文件存在后再返回
-    if not os.path.exists(output_file):
-        raise HTTPException(status_code=500, detail=f"音频文件生成失败: {output_file}")
-    else:
-            # 加载音频文件
-            song = AudioSegment.from_wav(output_file)
-
-            # 播放音频文件
-            play(song)
-    # 返回音频文件
-    return FileResponse(output_file, media_type='audio/wav')
-
 WEATHER_DESCRIPTIONS = {
     0: "晴朗",
     1: "大致晴朗",
@@ -148,7 +119,6 @@ GREETING_STYLES = (
     "沉静松弛，像提醒对方不必着急",
     "像一位元气满满的伙伴，积极但不说教",
 )
-
 
 def get_weather_for_address(address: str) -> tuple[str, dict, str]:
     try:
@@ -212,7 +182,6 @@ def get_weather_for_address(address: str) -> tuple[str, dict, str]:
     description = WEATHER_DESCRIPTIONS.get(weather_code, "天气状况多变")
     return location_name, current, description
 
-
 @app.post("/weather_greeting")
 def weather_greeting(request: WeatherGreetingRequest):
     location_name, current, weather_description = get_weather_for_address(request.address)
@@ -267,6 +236,38 @@ def weather_greeting(request: WeatherGreetingRequest):
         "weather": weather_summary,
         "greeting": greeting,
     }
+
+@app.post("/synthesize/")
+async def synthesize():
+    text = weather_greeting['greeting']
+    if not text:
+        raise HTTPException(status_code=400, detail="Text is required")
+
+    # 生成音频文件路径（绝对路径）
+    # output_file = os.path.join(OUTPUT_DIR, 'welcome.wav')
+    # 生成唯一的文件名，避免并发冲突
+    unique_id = str(uuid.uuid4())  # 使用 UUID 生成唯一标识符
+    output_file = os.path.join(OUTPUT_DIR, f"{unique_id}.wav")  # 生成唯一的文件名
+    synthesize_text_sync(text, output_file)
+
+    # 根据请求的模式选择同步或异步
+    # if request.mode == 'sync':
+    #     synthesize_text_sync(text, output_file)
+    # elif request.mode == 'async':
+    #     await synthesize_text_async(text, output_file)
+    # else:
+    #     raise HTTPException(status_code=400, detail="Invalid mode, must be 'sync' or 'async'")
+
+    # 确保文件存在后再返回
+    if not os.path.exists(output_file):
+        raise HTTPException(status_code=500, detail=f"音频文件生成失败: {output_file}")
+    else:
+            # 加载音频文件
+            song = AudioSegment.from_wav(output_file)
+
+            # 播放音频文件
+            play(song)
+
 
 def apply_rule(rule: str, comment: str) -> bool:
     """

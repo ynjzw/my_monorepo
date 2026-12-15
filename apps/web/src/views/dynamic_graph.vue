@@ -26,6 +26,19 @@
         </select>
       </label>
     </div>
+    <div
+      v-if="imagePreview"
+      class="image-preview-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="节点图片预览"
+      @click.self="imagePreview = null"
+    >
+      <div class="image-preview">
+        <button type="button" aria-label="关闭图片预览" @click="imagePreview = null">×</button>
+        <img :src="imagePreview" alt="节点图片">
+      </div>
+    </div>
     <div id="main">
         <div id="main1" ref="main1Ref">
         </div>
@@ -55,6 +68,7 @@ const main2Ref = ref(null)
 const main3Ref = ref(null)
 const main4Ref = ref(null)
 const selectedNode = ref(null)
+const imagePreview = ref(null)
 const nodeSize = ref(20)
 const nodeColor = ref('#5470c6')
 const nodeShape = ref('circle')
@@ -84,6 +98,16 @@ const getChart = (chartDom) => {
     return chart
 }
 
+const getNodeImage = (node) => {
+    if (typeof node.image === 'string') {
+        return node.image.startsWith('image://') ? node.image.slice('image://'.length) : node.image
+    }
+
+    return typeof node.symbol === 'string' && node.symbol.startsWith('image://')
+        ? node.symbol.slice('image://'.length)
+        : null
+}
+
 const test1=()=>{
     const myChart = getChart(main1Ref.value)
     const edges = []
@@ -97,9 +121,12 @@ const test1=()=>{
         }
 
         selectedNode.value = params.data
+        imagePreview.value = getNodeImage(params.data)
         nodeSize.value = params.data.symbolSize ?? 20
         nodeColor.value = params.data.itemStyle?.color ?? '#5470c6'
-        nodeShape.value = params.data.symbol ?? 'circle'
+        nodeShape.value = typeof params.data.symbol === 'string' && params.data.symbol.startsWith('image://')
+            ? 'circle'
+            : params.data.symbol ?? 'circle'
     })
 
     const render = () => {
@@ -382,6 +409,44 @@ onBeforeUnmount(cleanup)
 .editor-control select {
   min-width: 0;
   padding: 4px;
+}
+
+.image-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 65%);
+}
+
+.image-preview {
+  position: relative;
+  max-width: min(90vw, 1000px);
+  max-height: 90vh;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.image-preview button {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  border: 0;
+  background: rgb(255 255 255 / 85%);
+  color: #1f2937;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.image-preview img {
+  display: block;
+  max-width: calc(90vw - 48px);
+  max-height: calc(90vh - 48px);
+  object-fit: contain;
 }
 
 #main {

@@ -40,3 +40,8 @@ python-dotenv==1.0.1
 
 # Logging
 loguru==0.7.3
+
+langgraph
+langchain-neo4j 
+langchain-openai 
+neo4j
