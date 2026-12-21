@@ -5,8 +5,37 @@ from database import get_db
 from schemas import NodeBatchIn,LinkBatchIn,PersonalDataUpdate
 from models import PersonalData,Nodes,liveCycle,ImportedData,Link,family,world,Structure,Population,solar
 import csv, io,json
+from PIL import Image, ImageDraw, ImageOps
 
 app=APIRouter()
+
+@app.get('/cropCircle')
+def crop_circle(input_path, output_path, size=None, supersample=4):
+    """
+    将图片裁剪为圆形，输出透明背景的 PNG。
+    :param size: 输出边长（像素），None 则用原图短边
+    :param supersample: 超采样倍数，用于抗锯齿
+    """
+    img = Image.open(input_path).convert("RGBA")
+    # 居中裁剪为正方形
+    img = ImageOps.fit(img, (img.width, img.height), centering=(0.5, 0.5))
+    side = min(img.size)
+    img = img.crop(((img.width - side) // 2, (img.height - side) // 2,
+                    (img.width + side) // 2, (img.height + side) // 2))
+
+    if size:
+        img = img.resize((size, size), Image.LANCZOS)
+    s = img.width
+
+    # 超采样蒙版：放大 s*supersample 画圆，再缩小，得到平滑边缘
+    mask = Image.new("L", (s * supersample, s * supersample), 0)
+    draw = ImageDraw.Draw(mask)
+    draw.ellipse((0, 0, s * supersample, s * supersample), fill=255)
+    mask = mask.resize((s, s), Image.LANCZOS)
+
+    out = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    out.paste(img, (0, 0), mask)
+    out.save(output_path, "PNG")
 
 @app.get('/sum2whole')
 def sum2whole(df):

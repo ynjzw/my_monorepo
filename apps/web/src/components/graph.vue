@@ -1,6 +1,22 @@
 <script setup>
-import { onMounted, ref, watch, nextTick } from 'vue';
+import { computed, onMounted, ref, watch, nextTick } from 'vue';
 import * as echarts from 'echarts';
+
+const sampleNodes = [
+  { name: '需求分析', value: 28, symbolSize: 64, itemStyle: { color: '#5470c6' } },
+  { name: '产品设计', value: 24, symbolSize: 58, itemStyle: { color: '#91cc75' } },
+  { name: '研发实现', value: 36, symbolSize: 72, itemStyle: { color: '#fac858' } },
+  { name: '质量验证', value: 20, symbolSize: 52, itemStyle: { color: '#ee6666' } },
+  { name: '上线运营', value: 30, symbolSize: 62, itemStyle: { color: '#73c0de' } }
+];
+const sampleLinks = [
+  { source: '需求分析', target: '产品设计', value: 8 },
+  { source: '产品设计', target: '研发实现', value: 10 },
+  { source: '研发实现', target: '质量验证', value: 7 },
+  { source: '质量验证', target: '上线运营', value: 6 },
+  { source: '上线运营', target: '需求分析', value: 4 },
+  { source: '产品设计', target: '质量验证', value: 3 }
+];
 
 const props = defineProps({
   data: {
@@ -16,6 +32,16 @@ const props = defineProps({
     default: 'none'
   }
 })
+
+const usingSampleData = computed(() => (
+  props.data.length === 0 && props.link.length === 0
+));
+const chartData = computed(() => (
+  usingSampleData.value ? sampleNodes : props.data
+));
+const chartLinks = computed(() => (
+  usingSampleData.value ? sampleLinks : props.link
+));
 
 const emit = defineEmits([
   'chart-ready',
@@ -107,16 +133,16 @@ const updateChartOptions = async () => {
     },
     series: [{
       type: 'graph',
-      layout: props.layout,
+      layout: usingSampleData.value ? 'force' : props.layout,
       draggable:true,    
       symbolSize: 100,
       roam: true,
       label: {
         show: true
       },
-      data: props.data,  // 使用传入的数据
+      data: chartData.value,
       // data:[{name:'xxx',value:'xxx',symbolSize:10,Symbol:'rect'}],
-      links: props.link,  // 可以根据需要从props传入
+      links: chartLinks.value,
       // links:[],
       lineStyle: {
         opacity: 0.9,
@@ -146,7 +172,7 @@ const handleResize = () => {
 }
 
 // 监听数据变化，更新图表
-watch(() => props.data, async (newData) => {
+watch([() => props.data, () => props.link], async () => {
   if (myChart) {
     await nextTick()
     updateChartOptions()

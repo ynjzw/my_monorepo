@@ -26,6 +26,10 @@ const sections = computed(() => props.context === 'person'
       { label: '专业' , route: '' },
       { label: '社会通识', route: '' },
       { label: '居安思危', route: 'supply_chain'},
+      {
+        label: '架构',
+        route: 'diffStruc'
+      },
       // { label: '供应链分析', route: 'supply_chain'},
       // { label: '知识图谱', route: 'dynamic_graph'},
       // { label: '资金流向', route: 'cash_flow'},
@@ -35,6 +39,7 @@ const sections = computed(() => props.context === 'person'
     ])
 
 const selected = ref('')
+const architectureExpanded = ref(true)
 
 const selectSection = (section) => {
   selected.value = section.label
@@ -43,12 +48,39 @@ const selectSection = (section) => {
 watch(() => props.context, () => {
   selected.value = ''
 }, { immediate: true })
+
+watch(() => route.name, (name) => {
+  if (['use_graph', 'use_circle'].includes(name)) {
+    architectureExpanded.value = true
+  }
+})
 </script>
 
 <template>
   <aside class="context-sidebar" aria-label="页面侧边栏">
     <nav>
       <section v-for="section in sections" :key="section.label" class="sidebar-section">
+        <button
+          v-if="section.children"
+          class="section-button"
+          :class="{ 'is-selected': section.children.some(child => route.name === child.route) }"
+          :aria-expanded="architectureExpanded"
+          type="button"
+          @click="architectureExpanded = !architectureExpanded"
+        >
+          <span>{{ section.label }}</span>
+        </button>
+        <div v-if="section.children && architectureExpanded" class="sidebar-subsections">
+          <RouterLink
+            v-for="child in section.children"
+            :key="child.label"
+            class="section-button subsection-button"
+            :class="{ 'is-selected': route.name === child.route }"
+            :to="{ name: child.route }"
+          >
+            <span>{{ child.label }}</span>
+          </RouterLink>
+        </div>
         <RouterLink
           v-if="section.route"
           class="section-button"
@@ -58,7 +90,7 @@ watch(() => props.context, () => {
           <span>{{ section.label }}</span>
         </RouterLink>
         <button
-          v-else
+          v-else-if="!section.children"
           class="section-button"
           :class="{ 'is-selected': selected === section.label }"
           type="button"
@@ -86,6 +118,17 @@ watch(() => props.context, () => {
 
 .sidebar-section + .sidebar-section {
   margin-top: 8px;
+}
+
+.sidebar-subsections {
+  margin-top: 4px;
+}
+
+.subsection-button {
+  min-height: 36px;
+  padding-left: 24px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .section-button {

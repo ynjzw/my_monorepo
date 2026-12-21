@@ -23,15 +23,13 @@ import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import * as echarts from 'echarts'
 import * as d3 from 'd3-hierarchy'
 import test from '@/data/其余文件/test.json'
-import c1 from '@/data/其余文件/circle.json'
-import c2 from '@/data/其余文件/circle_other.json'
 
 // Props 定义
 const props = defineProps({
   // 可以传入自定义数据
   data: {
     type: Object,
-    default: test
+    default: () => test
   },
   file_name:{
     type:String,
@@ -78,7 +76,6 @@ const seriesData = ref([])
 const maxDepth = ref(0)
 let displayRoot = null
 const colorList=ref(['#73c0de', '#5470c6'])
-const data = {}
 
 // 准备数据
 const prepareData = (rawData) => {
@@ -353,17 +350,10 @@ const loadData = async () => {
   error.value = null
   
   try {
-    let rawData
-    
-    if (props.data) {
-      // 使用传入的数据
-      rawData = props.data
-    } else {
-      // 使用模拟数据
-      rawData = data
-      // 模拟异步加载
-      await new Promise(resolve => setTimeout(resolve, 500))
-    }
+    const hasInputData = props.data
+      && typeof props.data === 'object'
+      && Object.keys(props.data).length > 0
+    const rawData = hasInputData ? props.data : test
     
     const result = prepareData(rawData)
     seriesData.value = result.seriesData
@@ -458,10 +448,8 @@ onMounted(() => {
 })
 
 // 监听数据变化
-watch(() => props.data, (newData) => {
-  if (newData) {
-    loadData()
-  }
+watch(() => props.data, () => {
+  loadData()
 }, { deep: true })
 
 watch(() => props.color, (newColor) => {

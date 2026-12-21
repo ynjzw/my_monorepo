@@ -19,14 +19,26 @@ const props = defineProps({
   }
 });
 
+const sampleData = [
+  { name: '访问用户', value: 1000 },
+  { name: '注册用户', value: 720 },
+  { name: '活跃用户', value: 460 },
+  { name: '付费用户', value: 240 },
+  { name: '复购用户', value: 120 }
+];
+
 // 在模板中使用 loading 状态
 // 注意：需要在 template 中使用 props.loading 而不是本地的 loading
 const chartContainer = ref(null);
 let chartInstance = null;
 const error = ref(null)
 
+const chartData = computed(() => (
+  props.data.length > 0 ? props.data : sampleData
+));
+
 const hasData = computed(() => {
-  return props.data && Array.isArray(props.data) && props.data.length > 0;
+  return chartData.value.length > 0;
 });
 
 // 刷新数据
@@ -41,7 +53,7 @@ const formatData = () => {
   if (!hasData.value) return [];
   
   // 确保数据有正确的格式
-  return props.data
+  return chartData.value
 };
 
 // 更新图表配置
@@ -156,57 +168,14 @@ const initChart = () => {
   
   chartInstance = echarts.init(chartContainer.value);
   
-  if (hasData.value) {
-    updateChart();
-  } else {
-    // 显示空状态
-    chartInstance.setOption({
-      title: {
-        show: true,
-        text: props.title,
-        left: 'center',
-        top: 0
-      },
-      graphic: [
-        {
-          type: 'text',
-          left: 'center',
-          top: 'middle',
-          style: {
-            text: '暂无数据',
-            fill: '#999',
-            fontSize: 14
-          }
-        }
-      ]
-    });
-  }
+  updateChart();
 };
 
 // 监听数据变化
-watch(() => props.data, (newData, oldData) => {
+watch(() => props.data, () => {
   if (chartInstance) {
-    if (newData && newData.length > 0) {
-      updateChart();
-      error.value = '';
-    } else {
-      // 清空图表显示空状态
-      chartInstance.setOption({
-        series: [{ data: [] }],
-        graphic: [
-          {
-            type: 'text',
-            left: 'center',
-            top: 'middle',
-            style: {
-              text: '暂无数据',
-              fill: '#999',
-              fontSize: 14
-            }
-          }
-        ]
-      });
-    }
+    updateChart();
+    error.value = '';
   }
 }, { deep: true });
 
@@ -240,12 +209,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <p>xxx</p>
   <div class="funnel-wrapper">
     <div class="funnel-header">
       <h3 class="funnel-title">{{ title }}</h3>
     </div>
-    <p>xxx</p>
     <div 
       ref="chartContainer" 
       class="funnel-container"

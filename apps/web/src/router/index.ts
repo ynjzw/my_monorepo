@@ -11,6 +11,7 @@ import internet from '../views/world/internet.vue'
 import main from '../views/main.vue'
 import circle from '../views/circle.vue'
 import timeline from '../components/timeline1.vue'
+import diffStruc from '../views/diffStruc.vue'
 import stock_sector from '../views/stock_sector.vue'
 import use_tree from '../views/use_tree.vue'
 import use_echarts from '../views/use_echarts.vue'
@@ -71,6 +72,7 @@ const routes = [
     ]
   },
   {name: 'nation',path: '/nation',component: nation},
+  {name: 'diffStruc',path: '/diffStruc',component: diffStruc},
   {name: 'uploadpage',path:'/uploadpage',component:UploadPage},
   {name: 'father',path:'/father',component:father},
   {name: 'internation',path:'/internation',component:internation},

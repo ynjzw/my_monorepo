@@ -149,3 +149,12 @@ export function insert_links(payload){
         data: payload
     })    
 }
+
+const url_cropCircle='/routes/simple_api/cropCircle'
+export function cropCircle(imgUrl){
+    return request({
+        url:url_cropCircle,
+        method:'post',
+        data: imgUrl
+    })    
+}

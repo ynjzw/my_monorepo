@@ -10,12 +10,11 @@ export function chat(data){
 }
 
 const synthesize_url='/routes/ai_api/synthesize/'
-export function synthesize(text){
-    return request.post(
-        synthesize_url,
-        { text, mode: 'sync' },
-        { responseType: 'blob', timeout: 60000 }
-    )
+export function synthesize(){
+    return request({
+        url:synthesize_url,
+        method:'post'
+    })  
 }
 
 const speechtotext_url='/speechtotext'
