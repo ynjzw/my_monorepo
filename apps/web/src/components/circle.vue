@@ -22,14 +22,13 @@
 import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import * as echarts from 'echarts'
 import * as d3 from 'd3-hierarchy'
-import test from '@/data/其余文件/test.json'
 
 // Props 定义
 const props = defineProps({
   // 可以传入自定义数据
   data: {
     type: Object,
-    default: () => test
+    default: null
   },
   file_name:{
     type:String,
@@ -42,7 +41,7 @@ const props = defineProps({
   // 图表高度
   height: {
     type: [String, Number],
-    default: '100%'
+    default: '520px'
   },
   // 是否自动加载
   autoLoad: {
@@ -76,7 +75,39 @@ const seriesData = ref([])
 const maxDepth = ref(0)
 let displayRoot = null
 const colorList=ref(['#73c0de', '#5470c6'])
-
+const sampleData = {
+    "财务部":{
+        "$count":10
+    },
+    "IT部":{
+        "开发部":{
+            "$count":10
+        },
+        "AI部":{
+            "$count":10
+        }
+    },
+    "销售部":{
+        "售前部":{
+            "$count":10
+        },
+        "售后部":{
+            "$count":10
+        }
+    },
+    "行政部":{
+        "$count":10
+    },
+    "人事部":{
+        "$count":10
+    },
+    "生产部":{
+        "$count":10
+    },
+    "法务部":{
+        "$count":10
+    }
+}
 // 准备数据
 const prepareData = (rawData) => {
   const data = []
@@ -114,6 +145,14 @@ const prepareData = (rawData) => {
 // 初始化图表
 const initChart = () => {
   if (!chartContainer.value) return
+
+  const { clientWidth, clientHeight } = chartContainer.value
+  if (clientWidth === 0 || clientHeight === 0) {
+    nextTick(() => {
+      requestAnimationFrame(() => initChart())
+    })
+    return
+  }
   
   try {
     // 如果已存在图表实例，先销毁
@@ -353,7 +392,7 @@ const loadData = async () => {
     const hasInputData = props.data
       && typeof props.data === 'object'
       && Object.keys(props.data).length > 0
-    const rawData = hasInputData ? props.data : test
+    const rawData = hasInputData ? props.data : sampleData
     
     const result = prepareData(rawData)
     seriesData.value = result.seriesData

@@ -7,7 +7,15 @@ dist-ssr
 *.local
 .env
 .cache
-.wav
+*.wav
+*.js
+*.json
+*.txt
+*.csv
+*.xlsx
+*.xls
+*.onnx
+version
 server/dist
 public/dist
 */cache

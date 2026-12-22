@@ -32,10 +32,8 @@ OUTPUT_DIR = os.path.abspath('/output/')  # 使用绝对路径
 if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
 
-tts_param1="--speed 0.8 --pitch 0.8"
-tts_param2="--speed 0.8 --pitch 1.2"
-tts_param3="--speed 1.2 --pitch 0.8"
-tts_param4="--speed 1.2 --pitch 1.2"
+tts_param1="--volume 0.8 "
+tts_param3="--volume 1.2 "
 
 # 同步版本的 TTS 生成
 def synthesize_text_sync(text: str, output_file: str):

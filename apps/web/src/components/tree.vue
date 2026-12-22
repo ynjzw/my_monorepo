@@ -92,6 +92,15 @@ const buildTreeOption = (data) => {
         color: '#fff'
       }
     },
+    toolbox: {
+      top:20,
+      left:10,
+      feature:{
+        saveAsImage:{
+          name:'树形结构图'
+        }
+      }
+    },
     series: [
       {
         type: 'tree',

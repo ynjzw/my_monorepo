@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch, nextTick } from 'vue';
+import { computed, onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import * as echarts from 'echarts';
 
 const sampleNodes = [
@@ -30,6 +30,10 @@ const props = defineProps({
   layout: {
     type: String,
     default: 'none'
+  },
+  title: {
+    type: String,
+    default: '组件关系图'
   }
 })
 
@@ -113,7 +117,7 @@ const updateChartOptions = async () => {
   
   const option = {
     title: {
-      text: 'ttt',
+      text: props.title,
       left: 'center',
       top: 10,
       textStyle: {
@@ -121,7 +125,18 @@ const updateChartOptions = async () => {
         fontWeight: 'normal'
       }
     },
-    tooltip: {},
+    tooltip: {
+      trigger: 'item',
+      formatter: (params) => {
+        if (params.dataType === 'node') {
+          return `<strong>${params.name}</strong>`;
+        }
+        if (params.dataType === 'edge') {
+          return `${params.data.source} → ${params.data.target}`;
+        }
+        return '';
+      }
+    },
     toolbox: {
       top:10,
       left:10,
@@ -196,6 +211,12 @@ onMounted(async () => {
   setTimeout(() => {
     initChart()
   }, 50)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleResize)
+  myChart?.dispose()
+  myChart = null
 })
 
 defineExpose({

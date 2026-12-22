@@ -74,6 +74,15 @@ const updateChart = () => {
         fontWeight: 'normal'
       }
     },
+    toolbox: {
+      top:10,
+      left:10,
+      feature: {        
+        saveAsImage: {
+          name:'漏斗图'
+        }
+      }
+    },
     // tooltip: {
     //   trigger: 'item',
     //   // formatter: (params) => {
