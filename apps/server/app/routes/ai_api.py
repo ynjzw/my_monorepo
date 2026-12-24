@@ -24,8 +24,8 @@ app=APIRouter()
 logger=logging.getLogger(__name__)
 
 CHROMA_DB_PATH = "/home/jack/chroma_db"
-# MODEL_PATH = './model/zh_CN-huayan-x_low.onnx'
-MODEL_PATH = '../model/piper/zh_CN-chaowen-medium.onnx'
+huayan_MODEL_PATH = './model/zh_CN-huayan-medium.onnx'
+chaowen_MODEL_PATH = '../model/piper/zh_CN-chaowen-medium.onnx'
 OUTPUT_DIR = os.path.abspath('/output/')  # 使用绝对路径
 
 # 确保输出目录存在
@@ -39,7 +39,7 @@ tts_param3="--volume 1.2 "
 def synthesize_text_sync(text: str, output_file: str):
     try:
         # 调用 piper 命令生成音频
-        command = f"echo '{text}' | piper --model {MODEL_PATH} --output_file {output_file}" + tts_param1
+        command = f"echo '{text}' | piper --model {chaowen_MODEL_PATH} --output_file {output_file}" + tts_param1
         print(command)
         result = subprocess.run(
             #['echo', text, '|', 'piper', '--model', MODEL_PATH, '--output_file', output_file],

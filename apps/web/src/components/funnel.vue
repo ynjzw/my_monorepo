@@ -2,6 +2,7 @@
 <script setup>
 import { onMounted,ref,computed,watch,onUnmounted } from 'vue'; // 1. 引入钩子
 import * as echarts from 'echarts';
+import { createImageExportFeature } from '@/util/chartImageExport'
 // 在 props 中添加 loading
 const loading = ref(false)
 const props = defineProps({
@@ -77,11 +78,7 @@ const updateChart = () => {
     toolbox: {
       top:10,
       left:10,
-      feature: {        
-        saveAsImage: {
-          name:'漏斗图'
-        }
-      }
+      feature: createImageExportFeature('漏斗图')
     },
     // tooltip: {
     //   trigger: 'item',
@@ -245,8 +242,21 @@ onUnmounted(() => {
   position: relative;
 }
 
+.funnel-header {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.funnel-title {
+  margin: 0;
+}
+
 .funnel-container {
-  width: 300px;
-  height: 300px;
+  width: 100%;
+  height: 100%;
 }
 </style>

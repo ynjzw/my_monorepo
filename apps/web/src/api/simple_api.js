@@ -132,6 +132,15 @@ export function getGraphSidebarOptions(){
     })
 }
 
+export function generateChartData(prompt, component){
+    return request({
+        url:'/routes/simple_api/generate_chart_data',
+        method:'post',
+        data:{prompt, component},
+        timeout:120000
+    })
+}
+
 const url_insert_nodes='/routes/simple_api/insert_nodes'
 export function insert_nodes(payload){
     return request({

@@ -35,22 +35,78 @@ const personal={
     }
   },
 }
-export const elementOfTable=[
-  {
-    circlesize:'10%',
-    num:10,  
-    size:40, 
-    name:'氢',
-    color:'#ef4136'
+export const occupation={
+  "美术、工艺与设计":{
+    "产品设计师":{
+      "$count":10
+    },
+    "平面设计师":{
+      "$count":10
+    },
+    "网页设计师":{
+      "$count":10
+    },
+    "动画设计师":{
+      "$count":10
+    },
+    "插画师":{
+      "$count":10
+    },
+    "摄影师":{
+      "$count":10
+    },
+    "其他":{
+      "$count":10
+    }
   },
-  {
-    circlesize:'10%',
-    num:10,  
-    size:40, 
-    name:'氦',
-    color:'#ef4136'
+  "金融与法律":{
+    "金融分析师":{
+      "$count":10
+    },
+    "金融交易员":{
+      "$count":10
+    },
+    "会计师":{
+      "$count":10
+    },
+    "律师":{
+      "$count":10
+    },
+    "其他":{
+      "$count":10
+    }
+  },
+  "医疗与护理":{
+    "医生":{
+      "$count":10
+    },
+    "护士":{
+      "$count":10
+    },
+    "其他":{
+      "$count":10
+    }
+  },
+  "生产、贸易与制造":{
+    "工程师":{
+      "$count":10
+    },
+    "机械师":{
+      "$count":10
+    },
+    "制造工程师":{
+      "$count":10
+    },
+    "其他":{
+      "$count":10
+    }
+  },
+  "销售与市场":{
+    "销售代表":{
+      "$count":10
+    }
   }
-]
+}
 export const personData=[
   {
     circlesize:'1%',

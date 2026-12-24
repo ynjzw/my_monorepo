@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { synthesize } from '@/api/ai_api'
+import { useRoute, useRouter } from 'vue-router'
+import { speechtotext, synthesize } from '@/api/ai_api'
 
 const encouragements = [
   '慢慢来，灵感会在路上遇见你。',
@@ -8,18 +9,47 @@ const encouragements = [
   '先完成一小步，就已经很棒啦。',
   '记得喝口水，给大脑一点休息时间。'
 ]
+const route = useRoute()
+const router = useRouter()
+const canGenerateChart = computed(() => route.name === 'diffStruc')
 const position = ref(null)
 const isOpen = ref(false)
 const isHidden = ref(false)
 const isDragging = ref(false)
 const isSpeaking = ref(false)
 const message = ref('嗨！我会在这里陪你一起工作。')
+const chartPrompt = ref('')
+const isSubmittingChartPrompt = ref(false)
+const isListening = ref(false)
+const isNavigating = ref(false)
 const panelSide = ref('left')
 const panelBelow = ref(false)
 const dragOrigin = ref(null)
 let movedDuringDrag = false
 let suppressClick = false
 let encouragementIndex = 0
+
+const pageDestinations = [
+  { route: 'home', title: '首页', keywords: ['首页', '主页'] },
+  { route: 'person', title: '个体', keywords: ['个体', '个人', '人际网络'] },
+  { route: 'world', title: '社会', keywords: ['社会', '世界', '人类足迹'] },
+  { route: 'brain', title: '大脑', keywords: ['大脑', '脑'] },
+  { route: 'body', title: '身体', keywords: ['身体', '生理'] },
+  { route: 'nation', title: '国家', keywords: ['国家'] },
+  { route: 'internation', title: '国际', keywords: ['国际'] },
+  { route: 'diffStruc', title: '架构', keywords: ['架构', '组件图', '结构图'] },
+  { route: 'uploadpage', title: '数据上传', keywords: ['数据上传', '上传数据'] },
+  { route: 'supply_chain', title: '居安思危', keywords: ['居安思危', '供应链'] },
+  { route: 'industry_structure', title: '产业结构', keywords: ['产业结构', '产业'] },
+  { route: 'skill_resource_wish', title: '资源与愿望', keywords: ['资源与愿望', '资源', '愿望'] },
+  { route: 'scenario_simulation', title: '推演工作台', keywords: ['推演工作台', '推演', '模拟'] },
+  { route: 'stock_sector', title: '行业板块', keywords: ['行业板块', '板块'] },
+  { route: 'cash_flow', title: '资金流向', keywords: ['资金流向', '资金'] },
+  { route: 'economy', title: '经济', keywords: ['经济'] },
+  { route: 'entertainment', title: '娱乐', keywords: ['娱乐'] },
+  { route: 'finance', title: '金融', keywords: ['金融'] },
+  { route: 'atom2social', title: '从原子到社会', keywords: ['从原子到社会', '原子到社会'] }
+]
 
 let audioContext = null
 let currentAudio = null
@@ -135,6 +165,94 @@ function cheerUp() {
   encouragementIndex += 1
 }
 
+function findPageDestination(text) {
+  const normalized = text.toLowerCase().trim()
+  const hasNavigationIntent = /(去|打开|切换|跳转|进入|前往|导航|返回|回到|看看|看一下|显示|展示)/.test(normalized)
+  const destination = pageDestinations.find(({ keywords }) => (
+    keywords.some((keyword) => normalized.includes(keyword.toLowerCase()))
+  ))
+
+  if (
+    !destination
+    || (!hasNavigationIntent && !destination.keywords.some((keyword) => normalized === keyword.toLowerCase()))
+  ) {
+    return null
+  }
+  return destination
+}
+
+async function submitChartPrompt() {
+  const text = chartPrompt.value.trim()
+  if (!text || isSubmittingChartPrompt.value || isListening.value || isNavigating.value) return
+
+  const destination = findPageDestination(text)
+  if (destination) {
+    if (route.name === destination.route) {
+      message.value = `你已经在「${destination.title}」页面啦。`
+      chartPrompt.value = ''
+      return
+    }
+
+    isNavigating.value = true
+    try {
+      await router.push({ name: destination.route })
+      if (route.name !== destination.route) {
+        throw new Error(`Navigation to ${destination.route} did not complete`)
+      }
+      message.value = `已切换到「${destination.title}」。`
+      chartPrompt.value = ''
+    } catch (error) {
+      console.error('桌宠页面跳转失败:', error)
+      message.value = `暂时无法打开「${destination.title}」页面，请稍后重试。`
+    } finally {
+      isNavigating.value = false
+    }
+    return
+  }
+
+  if (!canGenerateChart.value) {
+    message.value = '可以说“打开架构”或“去首页”来切换页面。'
+    return
+  }
+
+  isSubmittingChartPrompt.value = true
+  message.value = '收到啦，我正在帮你生成图表数据。'
+  window.dispatchEvent(new CustomEvent('desktop-pet-message', {
+    detail: { text }
+  }))
+  chartPrompt.value = ''
+}
+
+async function transcribeChartPrompt() {
+  if (isListening.value || isSubmittingChartPrompt.value) return
+
+  isListening.value = true
+  speechError.value = ''
+  try {
+    const recognizedText = await speechtotext()
+    const text = typeof recognizedText === 'string'
+      ? recognizedText.trim()
+      : ''
+
+    if (!text) {
+      speechError.value = '没有识别到语音，请重试。'
+      return
+    }
+
+    chartPrompt.value = [chartPrompt.value.trim(), text].filter(Boolean).join(' ')
+  } catch (error) {
+    console.error('桌宠语音识别失败:', error)
+    speechError.value = '语音识别失败，请检查麦克风或稍后重试。'
+  } finally {
+    isListening.value = false
+  }
+}
+
+function handleChartPromptResponse(event) {
+  message.value = event.detail.message
+  isSubmittingChartPrompt.value = false
+}
+
 function handleResize() {
   if (!position.value) return
   position.value = clampPosition(position.value.x, position.value.y)
@@ -146,12 +264,14 @@ onMounted(async () => {
   position.value = clampPosition(window.innerWidth - 96, window.innerHeight - 98)
   updatePanelPlacement()
   window.addEventListener('resize', handleResize)
+  window.addEventListener('desktop-pet-response', handleChartPromptResponse)
 
 })
 
 onUnmounted(() => {
   componentMounted = false
   window.removeEventListener('resize', handleResize)
+  window.removeEventListener('desktop-pet-response', handleChartPromptResponse)
   currentAudio?.pause()
   currentAudio = null
   if (audioObjectUrl) {
@@ -178,6 +298,29 @@ onUnmounted(() => {
         </div>
         <p class="pet-message">{{ message }}</p>
         <p v-if="speechError" class="speech-error" role="alert">{{ speechError }}</p>
+        <form class="chart-prompt" @submit.prevent="submitChartPrompt">
+          <label for="chart-prompt-input">
+            {{ canGenerateChart ? '输入页面指令或描述图表数据' : '告诉我你想打开哪个页面' }}
+          </label>
+          <textarea
+            id="chart-prompt-input"
+            v-model="chartPrompt"
+            rows="3"
+            maxlength="2000"
+            :placeholder="canGenerateChart
+              ? '例如：打开首页，或生成一个团队关系图'
+              : '例如：打开架构、去首页、看看供应链'"
+            :disabled="isSubmittingChartPrompt || isListening || isNavigating"
+          ></textarea>
+          <div class="chart-prompt-actions">
+            <button type="submit" :disabled="!chartPrompt.trim() || isSubmittingChartPrompt || isListening || isNavigating">
+              {{ isSubmittingChartPrompt ? '正在生成...' : isNavigating ? '正在切换...' : canGenerateChart ? '发送 / 生成' : '发送' }}
+            </button>
+            <button type="button" :disabled="isListening || isSubmittingChartPrompt || isNavigating" @click="transcribeChartPrompt">
+              {{ isListening ? '正在听取...' : '语音转文字' }}
+            </button>
+          </div>
+        </form>
         <div class="pet-actions">
           <button type="button" :disabled="isSpeaking" @click="speak()">
             {{ isSpeaking ? '语音播放中...' : '试听语音' }}
@@ -478,6 +621,59 @@ onUnmounted(() => {
   margin: -7px 0 10px;
   color: #b42318;
   font-size: 12px;
+}
+
+.chart-prompt {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.chart-prompt label {
+  color: #615673;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.chart-prompt textarea {
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 9px;
+  resize: vertical;
+  border: 1px solid #e8e1ef;
+  border-radius: 9px;
+  color: #312b40;
+  font: inherit;
+  font-size: 12px;
+}
+
+.chart-prompt-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.chart-prompt-actions button {
+  flex: 1;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: #7654a5;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chart-prompt-actions button:last-child {
+  border: 1px solid #e8e1ef;
+  background: #fff;
+  color: #615673;
+}
+
+.chart-prompt-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .pet-actions {

@@ -20,16 +20,14 @@ const sections = computed(() => props.context === 'person'
       { label: '收入/支出/储蓄' , route: '' }
     ]
   : [
-      { label: '总览总论', route: ''},
-      { label: '人类足迹', route: 'world' },
+      { label: '总览总论', route: 'summary'},
+      { label: '从原子到社会', route: 'atom2social' },
       { label: '产业' , route: '' },
       { label: '专业' , route: '' },
       { label: '社会通识', route: '' },
       { label: '居安思危', route: 'supply_chain'},
-      {
-        label: '架构',
-        route: 'diffStruc'
-      },
+      { label: '架构',route: 'diffStruc'},
+      { label: '数据上传',route: 'uploadPage'},
       // { label: '供应链分析', route: 'supply_chain'},
       // { label: '知识图谱', route: 'dynamic_graph'},
       // { label: '资金流向', route: 'cash_flow'},

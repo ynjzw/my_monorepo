@@ -22,6 +22,7 @@
 import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import * as echarts from 'echarts'
 import * as d3 from 'd3-hierarchy'
+import { createImageExportFeature } from '@/util/chartImageExport'
 
 // Props 定义
 const props = defineProps({
@@ -297,11 +298,7 @@ const createChartOption = () => {
     toolbox: {
       top:20,
       left:10,
-      feature:{
-        saveAsImage:{
-          name:props.file_name
-        }
-      }
+      feature: createImageExportFeature(props.file_name || '兼容图')
     },
     visualMap: [
       {
@@ -531,8 +528,8 @@ defineExpose({
   position: relative;
   width: 100%;
   height: v-bind(height);
-  min-width: 400px;
-  min-height: 400px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .chart-container {

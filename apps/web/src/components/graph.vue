@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import * as echarts from 'echarts';
+import { createImageExportFeature } from '@/util/chartImageExport'
 
 const sampleNodes = [
   { name: '需求分析', value: 28, symbolSize: 64, itemStyle: { color: '#5470c6' } },
@@ -17,6 +18,14 @@ const sampleLinks = [
   { source: '上线运营', target: '需求分析', value: 4 },
   { source: '产品设计', target: '质量验证', value: 3 }
 ];
+
+const escapeTooltipText = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[character])
 
 const props = defineProps({
   data: {
@@ -129,22 +138,18 @@ const updateChartOptions = async () => {
       trigger: 'item',
       formatter: (params) => {
         if (params.dataType === 'node') {
-          return `<strong>${params.name}</strong>`;
+          return escapeTooltipText(params.name);
         }
         if (params.dataType === 'edge') {
-          return `${params.data.source} → ${params.data.target}`;
+          return `${escapeTooltipText(params.data.source)} → ${escapeTooltipText(params.data.target)}`;
         }
         return '';
       }
     },
     toolbox: {
-      top:10,
-      left:10,
-      feature: {        
-        saveAsImage: {
-          name:props.file_name
-        }
-      }
+      top: 10,
+      left: 10,
+      feature: createImageExportFeature(props.file_name || props.title)
     },
     series: [{
       type: 'graph',
@@ -249,8 +254,8 @@ defineExpose({
 .chart-container {
   width: 100%;
   height: 100%;
-  min-width: 400px;
-  min-height: 400px; /* 设置最小高度 */
+  min-width: 0;
+  min-height: 0;
   background-color: white; 
   /* border-radius: 50%; */
 }

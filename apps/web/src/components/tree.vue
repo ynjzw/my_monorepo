@@ -14,6 +14,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
+import { createImageExportFeature } from '@/util/chartImageExport'
 
 // ============ Props ============
 const props = defineProps({
@@ -95,11 +96,7 @@ const buildTreeOption = (data) => {
     toolbox: {
       top:20,
       left:10,
-      feature:{
-        saveAsImage:{
-          name:'树形结构图'
-        }
-      }
+      feature: createImageExportFeature('树形结构图')
     },
     series: [
       {
@@ -310,8 +307,8 @@ onBeforeUnmount(() => {
 .chart-container {
   width: 100%;
   height: 100%;
-  min-width: 400px;
-  min-height: 400px; /* 设置最小高度 */
+  min-width: 0;
+  min-height: 0;
   background-color: white; 
   /* border-radius: 50%; */
 }

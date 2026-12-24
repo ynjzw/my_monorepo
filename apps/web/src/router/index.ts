@@ -5,7 +5,7 @@ import person from '../views/person/person.vue'
 import world from '../views/world/world.vue'
 import nation from '../views/nation.vue'
 import internation from '../views/internation.vue'
-import UploadPage from '../views/UploadPage.vue'
+import uploadPage from '../views/uploadPage.vue'
 import father from '../views/father.vue'
 import internet from '../views/world/internet.vue'
 import main from '../views/main.vue'
@@ -73,7 +73,7 @@ const routes = [
   },
   {name: 'nation',path: '/nation',component: nation},
   {name: 'diffStruc',path: '/diffStruc',component: diffStruc},
-  {name: 'uploadpage',path:'/uploadpage',component:UploadPage},
+  {name: 'uploadpage',path:'/uploadpage',component:uploadPage},
   {name: 'father',path:'/father',component:father},
   {name: 'internation',path:'/internation',component:internation},
   {name: 'main',path:'/main',component:main},

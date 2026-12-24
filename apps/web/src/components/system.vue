@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import * as echarts from 'echarts';
+import { createImageExportFeature } from '@/util/chartImageExport'
 
 const sampleData = [
   { circlesize: '12%', num: 24, size: 18, name: '研发', color: '#5470c6' },
@@ -98,11 +99,7 @@ onMounted(() => {
     toolbox: {
       top:10,
       left:10,
-      feature: {        
-        saveAsImage: {
-          name:props.file_name
-        }
-      }
+      feature: createImageExportFeature('星系图')
     },
     series
   }
@@ -129,15 +126,16 @@ onBeforeUnmount(() => {
 <style>
 .page-layout {
   display: flex;
-  min-height: calc(100vh - 34px);
-  min-height: calc(100dvh - 34px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   background: #fff;
 }
 
 .page-content {
   flex: 1;
   min-width: 0;
-  min-height: 400px;
+  min-height: 0;
 }
 
 .loading {
@@ -149,13 +147,14 @@ onBeforeUnmount(() => {
 }
 .chart-wrapper {
   width: 100%;
+  height: 100%;
   position: relative;
 }
 
 #main {
   width: 100%;
   height: 100%;
-  min-width: 1060px;
-  min-height: 500px;
+  min-width: 0;
+  min-height: 0;
 }
 </style>

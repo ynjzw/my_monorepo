@@ -17,11 +17,12 @@ export function synthesize(){
     })  
 }
 
-const speechtotext_url='/speechtotext'
+const speechtotext_url='/routes/ai_api/speechtotext'
 export function speechtotext(){
     return request({
         url:speechtotext_url,
-        method:'get'
+        method:'get',
+        timeout:120000
     })    
 }
 
