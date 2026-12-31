@@ -11,24 +11,44 @@ let backgroundInterval = null
 
 const backgrounds = [globe]
 
+function isWebGLAvailable() {
+  try {
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
+    if (!gl) return false
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
 function changeBackground() {
   if (!vantaRef.value) return
 
   if (vantaEffect && typeof vantaEffect.destroy === 'function') {
     vantaEffect.destroy()
+    vantaEffect = null
   }
 
-  vantaEffect = backgrounds[backgroundIndex]({
-    el: vantaRef.value,
-    mouseControls: true,
-    touchControls: true,
-    gyroControls: false,
-    minHeight: 200.0,
-    minWidth: 200.0,
-    blurFactor: 0.5,
-    speed: 1.2,
-    zoom: 1.0,
-  })
+  if (!isWebGLAvailable()) return
+
+  try {
+    vantaEffect = backgrounds[backgroundIndex]({
+      el: vantaRef.value,
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      minHeight: 200.0,
+      minWidth: 200.0,
+      blurFactor: 0.5,
+      speed: 1.2,
+      zoom: 1.0,
+    })
+  } catch (error) {
+    console.warn('WebGL 初始化失败，已降级为静态背景:', error)
+    vantaEffect = null
+  }
 
   backgroundIndex = (backgroundIndex + 1) % backgrounds.length
 }

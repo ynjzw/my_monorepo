@@ -7,8 +7,8 @@ from ollama import chat as ollama_chat
 from sqlalchemy.orm import Session
 from sqlalchemy import text,insert
 from database import get_db
-from schemas import NodeBatchIn,LinkBatchIn,PersonalDataUpdate
-from models import PersonalData,Nodes,liveCycle,ImportedData,Link,family,world,Structure,Population,solar
+from schemas import NodeBatchIn,LinkBatchIn,PersonalDataUpdate,eleData
+from models import PersonalData,Nodes,liveCycle,ImportedData,Link,family,world,Structure,Population,solar,EleData
 import csv, io,json
 from PIL import Image, ImageDraw, ImageOps
 
@@ -257,6 +257,11 @@ def get_base_nodes(node_type: str ,db:Session=Depends(get_db)):
 @app.get('/maslow_needs')
 def get_maslow_needs(db:Session=Depends(get_db)):
     data = db.query(Nodes).filter(Nodes.node_type=='马斯洛需求').all()
+    return data
+
+@app.get('/ele_data')
+def get_eleData(db:Session=Depends(get_db)):
+    data = db.query(EleData).all()
     return data
 
 @app.get('/personal_data')

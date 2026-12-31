@@ -176,3 +176,15 @@ class PersonalData(Base):
     skill = Column(String(255))
     resource = Column(String(255))
     wish = Column(String(255))
+
+class EleData(Base):
+    # 表的名字:
+    __tablename__ = 'eleoftab'
+    # 表的结构:    
+    system_id = Column(Integer)
+    circlesize=Column(String(255))	
+    num=Column(Integer)	
+    size=Column(Integer)	
+    name=Column(String(255),primary_key=True)	
+    color=Column(String(255))	
+    mark=Column(Integer)

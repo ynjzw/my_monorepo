@@ -115,13 +115,11 @@ class SynthesizeRequest(BaseModel):
     text: str
     mode: str = 'sync'  # 支持 'sync' 或 'async'
 
-class WeatherGreetingRequest(BaseModel):
-    address: str = Field(min_length=2, max_length=200)
+class eleData(BaseModel):
+    circlesize:str	
+    num:int	
+    size:int	
+    name:str	
+    color:str	
+    mark:int
 
-    @field_validator("address")
-    @classmethod
-    def normalize_address(cls, value: str) -> str:
-        address = value.strip()
-        if not address:
-            raise ValueError("地址不能为空")
-        return address

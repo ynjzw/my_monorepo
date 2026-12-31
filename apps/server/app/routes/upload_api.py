@@ -3,12 +3,12 @@ from fastapi import APIRouter,FastAPI,Depends,UploadFile,File,HTTPException,Quer
 from sqlalchemy import func,desc,text
 from sqlalchemy.orm import Session
 from .parse_api import parse_excel_file,parse_json_file,parse_text_file
-from schemas import FilterRule,FileUploadResponse, FileListResponse,ImportProgressResponse,ErrorResponse,QuestionInput,TripleResponse,TextInput
+from schemas import FileUploadResponse, FileListResponse,ImportProgressResponse,ErrorResponse
 from database import get_db,engine
-from models import Nodes,UploadFileRecord, ImportedData,Link,family,world,Structure
+from models import Nodes,UploadFileRecord, ImportedData,Link,family,world,Structure,EleData
 from typing import Dict, List, Optional
 
-import uvicorn,os,uuid,logging,queue,json,pyttsx3
+import os,uuid,logging,json
 import pandas as pd
 
 
@@ -56,6 +56,8 @@ def parse_csv_file(table_name,filepath,db:Session):
             load_structure_csv(records,db)
         if(table_name=='link'):
             load_link_csv(records,db)
+        if(table_name=='eleoftab'):
+            load_ele_csv(records,db)
 
         logger.info("CSV解析成功")
         return records,total_rows
@@ -300,6 +302,64 @@ def load_link_csv(data_list: List[dict], db: Session):
         logger.error(f"❌ 提交事务失败: {e}")
         raise
         
+def load_ele_csv(data_list: List[dict], db: Session):
+    """
+    将CSV数据导入到ele表
+    Args:
+        data_list: 字典列表
+        db: 数据库会话
+    Returns:
+        int: 成功导入的记录数
+    """
+    if not data_list:
+        logger.warning("没有数据需要导入")
+        return 0
+    
+    success_count = 0
+    error_count = 0
+
+    for index,row in enumerate(data_list):
+        try:
+            # 提取数据，使用默认值处理缺失字段
+            data = {
+                'circlesize': row.get('circlesize'),
+                'num': int(row.get('num')),
+                'size': int(row.get('size')),
+                'name': row.get('name') ,
+                'color': row.get('color') ,
+                'mark':int(row.get('mark'))
+            }
+            
+            # 验证必要字段
+            if not data['name']:
+                logger.warning(f"第 {index + 1} 行缺少 name 字段，跳过")
+                error_count += 1
+                continue
+            
+            # 创建记录
+            file_record = EleData(**data)
+            db.add(file_record)
+            success_count += 1
+            
+            # 每100条批量提交一次
+            if success_count % 100 == 0:
+                db.flush()
+                logger.info(f"已处理 {success_count} 条记录")
+                
+        except Exception as e:
+            error_count += 1
+            logger.error(f"处理第 {index + 1} 行数据失败: {e}")
+            logger.debug(f"问题数据: {row}")
+            continue
+    try:
+        db.commit()
+        logger.info(f"✅ 导入完成: 成功 {success_count} 条, 失败 {error_count} 条")
+        return success_count
+    except Exception as e:
+        db.rollback()
+        logger.error(f"❌ 提交事务失败: {e}")
+        raise
+
 @app.post("/upload", response_model=FileUploadResponse, responses={400: {"model": ErrorResponse}})
 async def upload_file(
     file: UploadFile = File(..., description="要上传的文件"),

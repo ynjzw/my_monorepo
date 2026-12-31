@@ -20,4 +20,4 @@ server/dist
 public/dist
 */cache
 *.ipynb
-*.pyc
+__pycache__

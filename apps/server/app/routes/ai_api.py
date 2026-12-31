@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse
 from vosk import Model, KaldiRecognizer
 from ollama import chat,ChatResponse
 from pathlib import Path
-from schemas import FilterRule,FilePathInput,QuestionInput,TripleResponse,TextInput,SynthesizeRequest,WeatherGreetingRequest
+from schemas import FilterRule,FilePathInput,QuestionInput,TripleResponse,TextInput
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_chroma import Chroma
@@ -26,7 +26,7 @@ logger=logging.getLogger(__name__)
 CHROMA_DB_PATH = "/home/jack/chroma_db"
 huayan_MODEL_PATH = './model/zh_CN-huayan-medium.onnx'
 chaowen_MODEL_PATH = '../model/piper/zh_CN-chaowen-medium.onnx'
-OUTPUT_DIR = os.path.abspath('/output/')  # 使用绝对路径
+OUTPUT_DIR = os.path.abspath('../../output/')  # 使用绝对路径
 
 # 确保输出目录存在
 if not os.path.exists(OUTPUT_DIR):

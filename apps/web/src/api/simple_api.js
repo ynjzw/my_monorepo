@@ -167,3 +167,11 @@ export function cropCircle(imgUrl){
         data: imgUrl
     })    
 }
+
+const url_eleData='/routes/simple_api/ele_data'
+export function get_eleData(){
+    return request({
+        url:url_eleData,
+        method:'get'
+    })    
+}

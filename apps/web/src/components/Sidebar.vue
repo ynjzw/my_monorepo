@@ -20,20 +20,20 @@ const sections = computed(() => props.context === 'person'
       { label: '收入/支出/储蓄' , route: '' }
     ]
   : [
-      { label: '总览总论', route: 'summary'},
+      { label: '总览总论', route: ''},
       { label: '从原子到社会', route: 'atom2social' },
-      { label: '产业' , route: '' },
-      { label: '专业' , route: '' },
-      { label: '社会通识', route: '' },
-      { label: '居安思危', route: 'supply_chain'},
+      // { label: '社会通识', route: '' },
+      // { label: '居安思危', route: 'supply_chain'},
       { label: '架构',route: 'diffStruc'},
-      { label: '数据上传',route: 'uploadPage'},
+      { label: '数据上传', route: 'uploadpage' },
       // { label: '供应链分析', route: 'supply_chain'},
       // { label: '知识图谱', route: 'dynamic_graph'},
-      // { label: '资金流向', route: 'cash_flow'},
+      { label: '资源流', route: 'cash_flow'},
       // { label: '行业板块', route: 'stock_sector'},
+      // { label: '产业' , route: '' },
+      // { label: '专业' , route: '' },
       { label: '资源与愿望', route: 'skill_resource_wish'},
-      { label: '推演工作台', route: 'scenario_simulation'}
+      { label: '沙盘', route: 'scenario_simulation'}
     ])
 
 const selected = ref('')

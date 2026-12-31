@@ -120,9 +120,7 @@ const updateNodeSizes = (factor) => {
       ...node,
       symbolSize: baseSize + factor,
     };
-  });
-
-  
+  });  
 };
 onMounted(async () => {
   await nextTick();
@@ -131,10 +129,7 @@ onMounted(async () => {
   // 首次渲染完整数据
   const { nodes, links } = generateStaticData();
   chart.setOption({
-    title: { text: 'ttt', textStyle: { color: 'pink' } },
-    animation: true,
-    animationDuration: 5000,
-    animationEasing: 'cubicOut',
+    title: { text: 'ttt', textStyle: { color: '#000' } },
     series: [{
       type: 'graph',
       layout: 'none',
@@ -142,13 +137,7 @@ onMounted(async () => {
       links:links,
       roam: true,
       draggable: true,
-      label: { show: true, position: 'bottom', fontSize: 12 },
-      force: {
-        repulsion: 100,
-        edgeLength: 150,
-        gravity: 0.3,
-        friction: 0.1
-      }
+      label: { show: true, position: 'bottom', fontSize: 12 }
     }]
   });
 

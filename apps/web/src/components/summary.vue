@@ -12,20 +12,37 @@ defineProps({
 const vantaRef = ref(null)
 let vantaEffect = null
 
-onMounted(() => {
-  if (!vantaRef.value) return
+function isWebGLAvailable() {
+  try {
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
+    if (!gl) return false
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
 
-  vantaEffect = globe({
-    el: vantaRef.value,
-    mouseControls: true,
-    touchControls: true,
-    gyroControls: false,
-    minHeight: 200.0,
-    minWidth: 200.0,
-    blurFactor: 0.5,
-    speed: 1.2,
-    zoom: 1.0,
-  })
+onMounted(() => {
+  if (!vantaRef.value || !isWebGLAvailable()) return
+
+  try {
+    vantaEffect = globe({
+      el: vantaRef.value,
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      minHeight: 200.0,
+      minWidth: 200.0,
+      blurFactor: 0.5,
+      speed: 1.2,
+      zoom: 1.0,
+    })
+  } catch (error) {
+    console.warn('WebGL 初始化失败，已降级为静态背景:', error)
+    vantaEffect = null
+  }
 })
 
 onBeforeUnmount(() => {
@@ -51,7 +68,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: calc(100vh - 34px);
+  min-height: 120px;
   overflow: hidden;
   background: #050816;
 }

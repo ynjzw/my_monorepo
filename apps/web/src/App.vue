@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import DesktopPet from './components/DesktopPet.vue'
 import Navbar from './components/Navbar.vue'
 import Sidebar from './components/Sidebar.vue'
+import SummaryView from './components/summary.vue'
 
 const route = useRoute()
 const showNavbar = computed(() => route.name !== 'login')
@@ -54,6 +55,7 @@ onUnmounted(() => {
     <div class="app-layout" :class="{ 'has-navbar': showNavbar }">
       <Sidebar v-if="showSidebar" :context="sidebarContext" />
       <main class="app-content">
+        <SummaryView v-if="showSidebar" title="总览总论" />
         <router-view />
       </main>
     </div>
